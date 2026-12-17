@@ -1,0 +1,46 @@
+# nextxch restore mapping (nextxch-cli deploy --restore --map mapping.yaml, or NEXTXCH_RESTORE_MAPPING=/path/mapping.yaml)
+# Schema: mapping.schema.json (also GET /api/v1/deploy/mapping-schema). Every section is optional.
+apiVersion: nextxch/v1
+kind: RestoreMapping
+
+# Old host name -> new host name. Exact names only ("mail.old.example" does not touch "webmail.mail.old.example").
+# Mail domains (firma.de) are never renamed: accounts, DKIM keys and the archive stay bound to them.
+hostnames:
+  mail.old-provider.example: mail.firma.de
+  webmail.old-provider.example: webmail.firma.de
+
+# Old IP -> new IP (IPv4 to IPv4, IPv6 to IPv6), e.g. HELO/bind addresses and relay allow lists
+ips:
+  203.0.113.10: 198.51.100.20
+  "2001:db8::10": "2001:db8:1::20"
+
+# Old path prefix -> new path prefix in settings files (certificate, log and data paths)
+paths:
+  "C:\\Data\\NextxchData": /var/lib/nextxch
+
+# Certificates of the new host:
+#   backup  restore the certificates of the backup (same host names)
+#   acme    the new host orders its own (Let's Encrypt); the backup's certificates and ACME overrides are not restored
+#   files   PEM files that already lie on the new host
+certificates:
+  mode: acme
+  acme:
+    contactEmail: hostmaster@firma.de
+  # mode: files
+  # files:
+  #   - domain: mail.firma.de
+  #     certificate: /etc/nextxch/tls/mail.firma.de.crt
+  #     privateKey: /etc/nextxch/tls/mail.firma.de.key
+
+# What the new host runs with. The restore checks it and stops when the host differs (install or start it with these
+# settings first: Storage__Provider, Storage__PostgresConnectionString, Storage__BlobBackend). The connection string itself
+# never goes into this file, only the name of the variable that holds it.
+database:
+  provider: Postgres
+  connectionStringEnv: NEXTXCH_PG_CONNECTION
+
+storage:
+  blobBackend: S3
+  s3:
+    endpoint: https://fsn1.your-objectstorage.com
+    bucket: nextxch-mail

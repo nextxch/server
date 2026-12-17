@@ -1,0 +1,44 @@
+---
+# nextxch_restore: install nextxch (container on Linux, MSI unattended on Windows) and restore it from a backup.
+# Secrets belong in Ansible Vault (nextxch_admin_password, nextxch_backup_passphrase, nextxch_restore_s3_secret_key, ...).
+
+# container | msi
+nextxch_install_mode: container
+nextxch_image: nextxch/server:latest
+nextxch_container_name: nextxch
+nextxch_data_volume: nextxch-data
+
+# MSI (Windows): local path or URL of the installer on the target host
+nextxch_msi_path: C:\Install\nextxch_setup-win-x64.msi
+nextxch_msi_data_dir: C:\Data\NextxchData
+nextxch_msi_install_dir: C:\Data\Nextxch
+# Required for an unattended install: you confirm that you read and accept the EULA (https://nextxch.com/legal/eula/)
+nextxch_accept_eula: false
+
+nextxch_hostname: mail.example.com
+nextxch_default_domain: example.com
+nextxch_admin_email: admin@example.com
+nextxch_admin_password: ""
+
+# Sqlite | Postgres | SqlServer (must match database.provider of the mapping)
+nextxch_storage_provider: Sqlite
+nextxch_postgres_connection: ""
+
+# Restore
+nextxch_restore_source: ""            # s3://bucket/prefix/, https://.../package.zip or a path on the target
+nextxch_restore_scope: all            # config | domain:<name> | mailbox:<address> | all
+nextxch_restore_mapping_file: ""      # local mapping.yaml on the control node, copied to the target
+nextxch_restore_with_credentials: true
+nextxch_backup_passphrase: ""
+nextxch_restore_bearer: ""
+nextxch_restore_s3_endpoint: ""
+nextxch_restore_s3_region: us-east-1
+nextxch_restore_s3_access_key: ""
+nextxch_restore_s3_secret_key: ""
+
+# Checks: test mail goes to Mailpit (never to real addresses) or a local mailbox of the restored server
+nextxch_restore_test_mail: mailpit:127.0.0.1:52025
+nextxch_restore_timeout_minutes: 120
+
+# Optional DNS step: prints the records to switch, changes nothing
+nextxch_dns_step: false

@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability Disclosure (Private)
+    url: https://nextxch.com/legal/vulnerability-disclosure/
+    about: Please report security issues privately instead of opening a public issue.
+  - name: Documentation & Installation Guides
+    url: https://nextxch.com/docs/
+    about: Official admin manual, install guides, and API documentation.
+  - name: Interactive Live Demo (Zero Signup)
+    url: https://nextxch.com/demo/
+    about: Try the Admin Cockpit and Webmail PWA directly in your browser.
+  - name: Enterprise Support & Partner Inquiries
+    url: https://nextxch.com/contact/
+    about: Direct contact to iqmeta GmbH (support@nextxch.com).

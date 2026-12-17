@@ -1,0 +1,80 @@
+# nextxch configuration as code with GitLab CI
+# Copy to .gitlab-ci.yml (or include it) in the repository that holds the configuration (folder nextxch/).
+#
+# Merge request: validate, plan, and post the plan as a note on the merge request.
+# Merge to the default branch: apply, deletes included (--prune). Exit codes of plan: 0 no changes, 2 changes, 1 error.
+#
+# CI/CD variables (Settings > CI/CD > Variables, masked and protected):
+#   NEXTXCH_URL                https://mail.example.com
+#   NEXTXCH_CONFIG_READ_KEY    integration key with scope config.read  (Admin > API & Integrations, tenant key)
+#   NEXTXCH_CONFIG_WRITE_KEY   integration key with scope config.write (protected: only on the default branch)
+#   GITLAB_NOTE_TOKEN          project access token with scope "api" (Reporter) to comment on merge requests
+#   plus every secret the files reference with secretRef: {env: NAME}
+
+stages: [validate, plan, apply]
+
+variables:
+  CONFIG_DIR: nextxch
+  NO_COLOR: "1"
+
+.nextxch-cli:
+  image:
+    name: nextxch/server:latest
+    entrypoint: [""]
+
+validate:
+  extends: .nextxch-cli
+  stage: validate
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - nextxch-cli config validate -f "$CONFIG_DIR"
+
+plan:
+  extends: .nextxch-cli
+  stage: plan
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  variables:
+    NEXTXCH_API_KEY: $NEXTXCH_CONFIG_READ_KEY
+  script:
+    - set +e
+    - nextxch-cli config plan -f "$CONFIG_DIR" --prune > plan.txt 2>&1; code=$?
+    - cat plan.txt
+    - echo "$code" > plan.exitcode
+    # 0 = no changes, 2 = changes: both fine for a merge request
+    - test "$code" -ne 1
+  artifacts:
+    when: always
+    paths: [plan.txt, plan.exitcode]
+    expire_in: 1 week
+
+plan-comment:
+  stage: plan
+  needs: [plan]
+  image: curlimages/curl:8.11.1
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $GITLAB_NOTE_TOKEN
+  script:
+    - |
+      code=$(cat plan.exitcode)
+      case "$code" in 0) status="No changes";; 2) status="Changes";; *) status="Errors";; esac
+      { printf '### nextxch config plan: %s\n\n```diff\n' "$status"; sed 's/^  \([+~-]\) /\1 /' plan.txt | head -c 60000; printf '\n```\n_Applied on merge to %s._\n' "$CI_DEFAULT_BRANCH"; } > note.md
+      curl --fail --silent --show-error --request POST \
+        --header "PRIVATE-TOKEN: $GITLAB_NOTE_TOKEN" \
+        --data-urlencode "body@note.md" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes" > /dev/null
+
+apply:
+  extends: .nextxch-cli
+  stage: apply
+  resource_group: nextxch-config
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: ["nextxch/**/*"]
+  variables:
+    NEXTXCH_API_KEY: $NEXTXCH_CONFIG_WRITE_KEY
+  script:
+    - nextxch-cli config apply -f "$CONFIG_DIR" --prune --yes

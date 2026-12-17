@@ -1,0 +1,9 @@
+Nextxch ({{ .Chart.AppVersion }}) Active-Active Cluster deployed!
+
+  Webmail PWA:   https://{{ .Values.mail.hostname }}/mail/
+  Admin Cockpit: https://{{ .Values.mail.hostname }}/admin/
+  Backplane:     100% PostgreSQL 18 LISTEN/NOTIFY + UNLOGGED tables (Zero Redis, Zero Sticky Sessions)
+  Licensing:     Up to 6 user accounts free (for testing); above that a license covers all accounts. Order in /admin/ or set License__Token.
+
+IMPORTANT FOR OUTBOUND PORT 25:
+  Ensure pod egress traffic on TCP/25 exits via a static Egress IP whose PTR (rDNS) matches {{ .Values.mail.hostname }}.

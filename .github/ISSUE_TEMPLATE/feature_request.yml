@@ -1,0 +1,33 @@
+name: Feature Request
+description: Suggest an improvement, protocol capability, migration assistant, or deployment blueprint
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Mail Server & Protocols (SMTP / IMAP / JMAP / MAPI / ActiveSync)
+        - Webmail & Groupware
+        - nextxch Desktop / Mobile
+        - Admin Cockpit & Bulk Management
+        - Migration Assistant
+        - Security, Compliance & GoBD
+        - Deployment (Docker / Helm / Kubernetes / GitOps)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      placeholder: "Describe the workflow or operational pain point you want solved."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: "How should this work ideally?"
+    validations:
+      required: true

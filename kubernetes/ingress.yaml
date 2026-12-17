@@ -1,0 +1,27 @@
+# Zero Sticky-Sessions needed! Stateless HMAC-SHA256 sessions (sm1.*) + PostgreSQL LISTEN/NOTIFY work across any pod.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nextxch-web
+  namespace: nextxch
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "60m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - mail.example.com
+      secretName: nextxch-tls
+  rules:
+    - host: mail.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nextxch-http
+                port:
+                  number: 80

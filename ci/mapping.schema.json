@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nextxch.com/schemas/restore-mapping-v1.json",
+  "title": "nextxch RestoreMapping",
+  "description": "Environment mapping of nextxch-cli deploy --restore: rewrites host names, IP addresses and paths in the restored configuration and describes certificates, database provider and storage target of the new host.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind"],
+  "properties": {
+    "apiVersion": { "const": "nextxch/v1" },
+    "kind": { "const": "RestoreMapping" },
+    "hostnames": { "type": "object", "description": "Old host name to new host name (exact host, case-insensitive).", "additionalProperties": { "type": "string", "pattern": "^(?=.{1,253}$)([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$" } },
+    "ips": { "type": "object", "description": "Old IP address to new IP address (IPv4 or IPv6).", "additionalProperties": { "type": "string", "minLength": 2, "maxLength": 45 } },
+    "paths": { "type": "object", "description": "Old path prefix to new path prefix (certificate, data and log paths in settings files).", "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 1024 } },
+    "certificates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "enum": ["backup", "acme", "files"], "default": "backup" },
+        "acme": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contactEmail": { "type": "string", "maxLength": 254 },
+            "directoryUrl": { "type": "string", "pattern": "^https://" }
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["domain", "certificate", "privateKey"],
+            "properties": {
+              "domain": { "type": "string", "minLength": 1, "maxLength": 253 },
+              "certificate": { "type": "string", "minLength": 1, "description": "PEM certificate chain on the new host." },
+              "privateKey": { "type": "string", "minLength": 1, "description": "PEM private key on the new host." }
+            }
+          }
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "enum": ["Sqlite", "Postgres", "SqlServer"] },
+        "connectionStringEnv": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "Name of the environment variable that holds the connection string on the new host (never the value)." }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "blobBackend": { "enum": ["FileSystem", "S3"] },
+        "s3": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "endpoint": { "type": "string", "pattern": "^https?://" },
+            "bucket": { "type": "string", "minLength": 3, "maxLength": 63 },
+            "prefix": { "type": "string", "maxLength": 512 }
+          }
+        }
+      }
+    }
+  }
+}

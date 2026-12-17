@@ -1,0 +1,26 @@
+# nextxch Server v1.6.7 - Minimal Production Docker Compose Stack (SQLite WAL Zero-Config)
+#
+# Quick start:
+#   docker compose up -d
+#
+# Admin Cockpit: https://<your-server>/admin/
+#   (initial admin password is written to ./nextxch-data/initial-admin-credentials.txt)
+# Webmail PWA:   https://<your-server>/mail/
+#
+# Full guide: https://nextxch.com/docs/install/
+
+services:
+  nextxch:
+    image: nextxch/server:1.6.7
+    container_name: nextxch
+    restart: unless-stopped
+    ports:
+      - "25:25"     # ESMTP Inbound (MX)
+      - "465:465"   # SMTPS (Implicit TLS)
+      - "587:587"   # Submission (STARTTLS)
+      - "993:993"   # IMAPS (IMAP4rev2)
+      - "4190:4190" # ManageSieve
+      - "80:80"     # HTTP & Let's Encrypt ACME HTTP-01
+      - "443:443"   # HTTPS: Webmail (/mail/), Admin (/admin/), JMAP, CalDAV/CardDAV, ActiveSync/EWS/MAPI
+    volumes:
+      - ./nextxch-data:/app/data

@@ -1,0 +1,101 @@
+# nextxch: nightly disaster-recovery probe (RTO/RPO evidence for audits)
+# Copy to .github/workflows/nextxch-dr-probe.yml. Every night the newest backup is restored into a throwaway container
+# (own volume, own ports, nothing exposed), checked (hash sample, /health, test mail to Mailpit) and thrown away again.
+# The job summary reports the duration (RTO of this run) and the age of the restored backup (RPO); a failed probe fails
+# the workflow, so GitHub notifies the repository watchers. The production server is never touched.
+#
+# Runs on any Linux runner with Docker (GitHub-hosted is fine when the backup is reachable from there).
+# Repository settings:
+#   Variables: NEXTXCH_DR_SOURCE           s3://dr-bucket/nextxch/ (or https://.../package.zip)
+#              NEXTXCH_RESTORE_S3_ENDPOINT, NEXTXCH_RESTORE_S3_REGION
+#   Secrets:   NEXTXCH_BACKUP_PASSPHRASE, NEXTXCH_RESTORE_S3_ACCESS_KEY, NEXTXCH_RESTORE_S3_SECRET_KEY, NEXTXCH_RESTORE_BEARER
+#   File:      deploy/mapping-dr.yaml      mapping for the throwaway host (e.g. hostnames to dr-probe.invalid, certificates: acme off)
+name: nextxch DR probe
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nextxch-dr-probe
+  cancel-in-progress: true
+
+env:
+  NEXTXCH_IMAGE: nextxch/server:latest
+  MAPPING: deploy/mapping-dr.yaml
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      mailpit:
+        image: axllent/mailpit:v1.21
+        ports:
+          - 52025:1025
+          - 58025:8025
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore into a throwaway instance
+        id: restore
+        env:
+          NEXTXCH_BACKUP_PASSPHRASE: ${{ secrets.NEXTXCH_BACKUP_PASSPHRASE }}
+          NEXTXCH_RESTORE_S3_ACCESS_KEY: ${{ secrets.NEXTXCH_RESTORE_S3_ACCESS_KEY }}
+          NEXTXCH_RESTORE_S3_SECRET_KEY: ${{ secrets.NEXTXCH_RESTORE_S3_SECRET_KEY }}
+          NEXTXCH_RESTORE_BEARER: ${{ secrets.NEXTXCH_RESTORE_BEARER }}
+        run: |
+          echo "started=$(date -u +%s)" >> "$GITHUB_OUTPUT"
+          mapping_args=""
+          [ -f "$MAPPING" ] && mapping_args="-v $PWD/$MAPPING:/restore/mapping.yaml:ro -e NEXTXCH_RESTORE_MAPPING=/restore/mapping.yaml"
+          docker run -d --name nextxch-dr -p 127.0.0.1:28080:80 --add-host host.docker.internal:host-gateway $mapping_args \
+            -e Bootstrap__DefaultDomain=dr-probe.invalid -e Bootstrap__AdminEmail=admin@dr-probe.invalid \
+            -e Bootstrap__AdminPassword="$(openssl rand -base64 24)" \
+            -e Smtp__Enabled=false -e Imap__Enabled=false -e ManageSieve__Enabled=false -e Smtp__OutboundWorkerEnabled=false \
+            -e NEXTXCH_RESTORE_FROM="${{ vars.NEXTXCH_DR_SOURCE }}" -e NEXTXCH_RESTORE_SCOPE=all -e NEXTXCH_RESTORE_WITH_CREDENTIALS=true \
+            -e NEXTXCH_BACKUP_PASSPHRASE -e NEXTXCH_RESTORE_TEST_MAIL=mailpit:host.docker.internal:52025 \
+            -e NEXTXCH_RESTORE_S3_ENDPOINT=${{ vars.NEXTXCH_RESTORE_S3_ENDPOINT }} -e NEXTXCH_RESTORE_S3_REGION=${{ vars.NEXTXCH_RESTORE_S3_REGION }} \
+            -e NEXTXCH_RESTORE_S3_ACCESS_KEY -e NEXTXCH_RESTORE_S3_SECRET_KEY -e NEXTXCH_RESTORE_BEARER \
+            "$NEXTXCH_IMAGE"
+          for i in $(seq 1 1400); do
+            if docker exec nextxch-dr test -f /app/data/pipeline-restore/first-start.json; then break; fi
+            sleep 5
+          done
+          docker exec nextxch-dr cat /app/data/pipeline-restore/first-start.json > dr-result.json || echo '{"ok": false, "error": "TIMEOUT"}' > dr-result.json
+          cat dr-result.json
+
+      - name: Checks and report
+        run: |
+          ok=true
+          grep -q '"ok": true' dr-result.json || ok=false
+          curl -fsS http://127.0.0.1:28080/health > health.json || ok=false
+          curl -fsS "http://127.0.0.1:58025/api/v1/search?query=subject:%22nextxch%20restore%20check%22" | grep -q '"messages_count":[1-9]' || ok=false
+          rto=$(( $(date -u +%s) - ${{ steps.restore.outputs.started }} ))
+          {
+            echo "## nextxch DR probe: $([ "$ok" = true ] && echo passed || echo FAILED)"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Source | \`${{ vars.NEXTXCH_DR_SOURCE }}\` |"
+            echo "| Restore time (RTO of this run) | ${rto} s |"
+            echo "| Configuration version (RPO: its time stamp) | $(grep -o '"configVersionId": *"[^"]*"' dr-result.json | cut -d'"' -f4) |"
+            echo ""
+            echo '```json'
+            cat dr-result.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$ok" = true ]
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nextxch-dr-probe
+          path: dr-result.json
+
+      - name: Throw the instance away
+        if: always()
+        run: docker rm -f -v nextxch-dr 2>/dev/null || true

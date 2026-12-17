@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nextxch-config
+  namespace: nextxch
+data:
+  ASPNETCORE_URLS: "http://0.0.0.0:8080"
+  MALLOC_ARENA_MAX: "2"
+  MALLOC_MMAP_THRESHOLD_: "131072"
+  Cluster__Enabled: "true"
+  Cluster__EnableProxyProtocol: "false"
+  Cluster__TrustForwardedHeaders: "true"
+  # X-Forwarded-For is only trusted from these proxy ranges (loopback is always trusted); set to the ingress/pod network.
+  # Indices start at 2 because 0 and 1 hold the loopback defaults from appsettings.json.
+  Cluster__TrustedProxyCidrs__2: "10.0.0.0/8"
+  Storage__Provider: "Postgres"
+  Storage__BlobBackend: "S3"
+  Storage__Compression: "Zstd"
+  Storage__DataDirectory: "/app/data"
+  Storage__S3__EndpointUrl: "https://fsn1.your-objectstorage.com"
+  Storage__S3__Region: "eu-central-1"
+  Storage__S3__BucketName: "nextxch"
+  Storage__S3__ForcePathStyle: "true"
+  Bootstrap__DefaultDomain: "example.com"
+  Bootstrap__AdminEmail: "admin@example.com"
+  Smtp__Enabled: "true"
+  Smtp__OutboundWorkerEnabled: "true"
+  Smtp__ServerHostName: "mail.example.com"
+  Imap__Enabled: "true"
+  Imap__ServerHostName: "mail.example.com"
+  ManageSieve__Enabled: "true"
+  ManageSieve__ServerHostName: "mail.example.com"
+  AntiSpam__EnableEmailAuthChecks: "true"
+  OpenTelemetry__Enabled: "true"
+  OpenTelemetry__ServiceName: "Nextxch"

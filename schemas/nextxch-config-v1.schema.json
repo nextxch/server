@@ -1,0 +1,1965 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nextxch.com/schemas/nextxch-config-v1.schema.json",
+  "title": "nextxch configuration document (nextxch/v1)",
+  "description": "One document of a nextxch configuration file. Files hold several documents separated by \u0027---\u0027.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": {
+      "const": "nextxch/v1"
+    },
+    "kind": {
+      "enum": [
+        "Manifest",
+        "Tenant",
+        "Domain",
+        "Account",
+        "DistributionList",
+        "GalVisibilityRule",
+        "ResourceAccessRule",
+        "Share",
+        "SmtpSettings",
+        "Route",
+        "TransportRules",
+        "SpamFilter",
+        "MtaFilters",
+        "FirewallRule",
+        "TlsSettings",
+        "IdentitySource",
+        "ApiKey",
+        "Webhook",
+        "Notifications",
+        "OpsAlerts",
+        "DnsFailover",
+        "Pop3",
+        "FileStorage",
+        "Booking",
+        "ArchivePolicy"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "spec": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Manifest"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": {
+              "areas": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "tenants",
+                    "domains",
+                    "accounts",
+                    "directory",
+                    "sharing",
+                    "transport",
+                    "security",
+                    "tls",
+                    "identity",
+                    "integrations",
+                    "operations",
+                    "services"
+                  ]
+                }
+              }
+            },
+            "description": "Lists the areas this file manages; prune deletes only inside them."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Tenant"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "active": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "branding": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "displayName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "gal": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "maxAccounts": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxDomains": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outboundDailyLimit": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quotaMb": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "retention": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "description": "Tenant (organization) with limits, retention defaults, branding and the GAL switch; metadata.name is the slug."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Domain"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "active": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "aliasOf": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bimi": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "catchAll": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "dkim": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "gal": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "login": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "maxAccounts": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxMessageSizeMb": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "mtaSts": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "outboundDailyLimit": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outboundHourlyLimit": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "plusAddressing": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "postmaster": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quotaMb": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "retention": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "tenant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Mail domain with routing (alias of, catch-all), limits, DKIM selectors (private keys never leave the server), BIMI, MTA-STS, retention, GAL and login policy."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Account"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "active": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "aliases": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "displayName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "forwarding": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "hiddenFromGal": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "outOfOffice": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "outboundDailyLimit": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "quotaMb": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "room": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "password": {
+                "$ref": "#/$defs/secretRef"
+              }
+            },
+            "description": "Mailbox (type user, shared, room or equipment) with role, quota, aliases, forwarding, out-of-office and room settings; metadata.name is the primary address."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "DistributionList"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "active": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "aliases": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "displayName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hiddenFromGal": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "members": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "senders": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "specificSender": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Distribution list with members, sender restriction (Public, MembersOnly, SpecificSenderOnly) and aliases; metadata.name is its address."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "GalVisibilityRule"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "targets": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "tenant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "viewer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Global address list visibility: the viewer (account:, domain: or tenant:) sees the targets. Without any rule a viewer sees nothing."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ResourceAccessRule"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "access": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "categories": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "targets": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "tenant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "viewer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Room and equipment access: the viewer (account:, group:, domain: or tenant:) may see or book the target resources (optionally only some categories)."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Share"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "permissions": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "saveSentCopyToOwner": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "description": "Share or delegation; metadata.name \u0027owner@domain/mailbox|calendar|addressbook|files[:resource] -\u003E grantee\u0027 (grantee: address, @domain or tenant:slug)."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "SmtpSettings"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "addDeliveredToHeader": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "allowBareLfLineEndings": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "allowEmptySender": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "autoFallbackOnDnsblListing": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "autoFallbackOnReputationError": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "disconnectOnTooManyInvalidCommands": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "ipRangeRelayEnabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "maxConcurrentConnections": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxConcurrentConnectionsPerMxDomain": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxConnectionsPerIp": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxDeliveryAttempts": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxInvalidCommands": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxMessageSizeMb": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxRecipientDomainsPerMessage": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maxRecipientsPerTransaction": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outboundBindAddress": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundConnectTimeoutSeconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outboundFallbackSmartHost": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundFallbackSmartHostTlsMode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundFallbackSmartHostUsername": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundFallbackSmartPort": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outboundQueuePaused": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "outboundRelayMode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundRelayMxTargetPatterns": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "outboundSmartHost": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundSmartHostProvider": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundSmartHostTlsMode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundSmartHostUsername": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundSmartPort": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "outboundTlsCertValidation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundUseStartTls": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "outboundWorkerConcurrency": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "requireOutboundTls": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "requireTlsForAuth": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "retryScheduleMinutes": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "ruleLoopLimit": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sessionIdleTimeoutSeconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "strictThrottleDomains": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "strictThrottleMaxConcurrency": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "tarpitDelayMs": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "smartHostPassword": {
+                "$ref": "#/$defs/secretRef"
+              },
+              "fallbackSmartHostPassword": {
+                "$ref": "#/$defs/secretRef"
+              }
+            },
+            "description": "SMTP queue, workers, retry schedule, throttling, smart host (password via secretRef), outbound TLS and inbound limits."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Route"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "bypassSmartHost": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "priority": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "targetHost": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "targetPort": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "tlsMode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "username": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "password": {
+                "$ref": "#/$defs/secretRef"
+              }
+            },
+            "description": "Outbound route for a destination domain (metadata.name, optionally \u0027;from=sender.de,...\u0027): target host and port, TLS mode, SMTP AUTH user (password via secretRef)."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "TransportRules"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "autoBanDurationMinutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "autoBanThreshold": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "inboundSystemSieve": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundDisclaimerEnabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "outboundDisclaimerExternalOnly": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "outboundDisclaimerHtml": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outboundDisclaimerText": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Outbound disclaimer (text and HTML), inbound system Sieve script and the auto-ban (Fail2Ban) threshold and duration."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "SpamFilter"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "activeDefense": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "allowedSendersOrDomains": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "antivirus": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "blockedSendersOrDomains": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "clamAvEnabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "clamAvHost": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "clamAvPort": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "customSenderServices": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "dnsblHitScore": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "dnsblZones": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "enableDomainAgeCheck": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "enableEmailAuthChecks": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "enableGreylisting": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "enablePhishingHeuristics": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "enableReverseDnsCheck": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "enableStructuralHeuristics": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "extensions": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "greylistRetryDelaySeconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "junkScoreThreshold": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "phishingBrandScore": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rejectScoreThreshold": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "subjectTagPrefix": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "suspiciousLinkHostSuffixes": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "tagSubjectOnJunk": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "trustedRelayCidrs": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "urlDnsblHitScore": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "urlDnsblZones": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "aiPrimaryApiKey": {
+                "$ref": "#/$defs/secretRef"
+              },
+              "aiEscalationApiKey": {
+                "$ref": "#/$defs/secretRef"
+              },
+              "maxMindLicenseKey": {
+                "$ref": "#/$defs/secretRef"
+              }
+            },
+            "description": "SpamGuard scores, greylisting, DNSBL, allow and block lists, ClamAV antivirus and the extensions (Pyzor, spam traps, GeoIP, AI classifier; API keys via secretRef)."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "MtaFilters"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hooks": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "authHeaderValue": {
+                      "$ref": "#/$defs/secretRef"
+                    },
+                    "hmacSecret": {
+                      "$ref": "#/$defs/secretRef"
+                    }
+                  }
+                }
+              },
+              "milters": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "description": "Milters and HTTP hooks in the SMTP pipeline. Per hook: the auth header value and the HMAC secret via secretRef (hooks[].authHeaderValue, hooks[].hmacSecret)."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "FirewallRule"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cidr": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "comment": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "permissions": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "priority": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "description": "IP firewall rule: CIDR network, action (Allow, Deny, Tarpit), priority and protocol rights. Auto-ban entries are not part of the configuration."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "TlsSettings"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "acme": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "webmailHosts": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "description": "Webmail host names with their own certificate and the ACME (Let\u0027s Encrypt) settings: enabled, directoryUrl, contactEmail, challenge (Http01, TlsAlpn01, Dns01), renewBeforeExpiryDays, reusePrivateKeyForDane. Applied at runtime without a restart. Certificates and keys are never exported."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "IdentitySource"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "domains": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ldap": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "oidc": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "tenant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Identity source (LDAP / Active Directory or OIDC with optional SCIM) of a tenant; metadata.name is its name. Secrets via secretRef, SCIM tokens are rotated in the admin UI."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ApiKey"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "allowedCidrs": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "expiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scopes": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "tenant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "user": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "API key metadata (never the secret): label and scopes can be changed, removing the document revokes the key with --prune. New keys are created in the admin UI."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Webhook"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "events": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "tenant": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "user": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "secret": {
+                "$ref": "#/$defs/secretRef"
+              }
+            },
+            "description": "Webhook subscription of a tenant (optionally only one user\u0027s events): URL, event types, enabled; the signing secret via secretRef."
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Notifications"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "limits": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "push": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "signal": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "sms": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "telegram": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "whatsApp": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "description": "Notification channels (SMS, push, Telegram, Signal, WhatsApp) and limits; tokens and passwords via secretRef."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "OpsAlerts"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "mailSender": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rules": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "seededReputationRule": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "targets": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "secret": {
+                      "$ref": "#/$defs/secretRef"
+                    }
+                  }
+                }
+              }
+            },
+            "description": "Operations alerting: rules (metric, threshold, duration) and targets (e-mail, webhook, SMS ...). The HMAC secret of a webhook target via secretRef (targets[].secret)."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "DnsFailover"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checkHttps": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "checkSmtp": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "failThreshold": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "intervalSeconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "nodes": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "provider": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recordNames": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "recoverThreshold": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "ttl": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "zone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "apiToken": {
+                "$ref": "#/$defs/secretRef"
+              }
+            },
+            "description": "DNS failover for HA clusters: provider, zone, records, nodes and health thresholds; the provider API token via secretRef."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Pop3"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "allowPlaintextAuth": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "defaultMaildrop": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "disabledDomains": {
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "enabled": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "pop3Port": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "pop3sPort": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "userAccess": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "userMaildrop": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "description": "POP3 server: switch, ports, plaintext policy, default maildrop, domains with POP3 off and per-account overrides (by address; null removes one)."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "FileStorage"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "accounts": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "domains": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "settings": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "description": "File storage (WebDAV drive): global settings plus overrides by domain and account; set an override to null to remove it."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "Booking"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "accounts": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "domains": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "global": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "description": "Booking pages: global policy plus overrides by domain and account (null removes an override). Stored per node, apply on every cluster node."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ArchivePolicy"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "domains": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "tenants": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "description": "Online archive defaults by tenant slug and domain name: auto-enable, quota, archiving policy (age in days) and excluded folders."
+          },
+          "metadata": {
+            "properties": {
+              "name": {
+                "const": "server"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "secretRef": {
+      "type": "object",
+      "description": "Reference to a secret resolved at apply time: an environment variable or a file (never the value itself).",
+      "additionalProperties": false,
+      "required": [
+        "secretRef"
+      ],
+      "properties": {
+        "secretRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "env": {
+              "type": "string",
+              "minLength": 1
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

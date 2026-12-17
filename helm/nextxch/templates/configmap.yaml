@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nextxch.fullname" . }}-config
+  labels:
+    {{- include "nextxch.labels" . | nindent 4 }}
+data:
+  ASPNETCORE_URLS: "http://0.0.0.0:8080"
+  MALLOC_ARENA_MAX: "2"
+  MALLOC_MMAP_THRESHOLD_: "131072"
+  Cluster__Enabled: {{ .Values.cluster.enabled | quote }}
+  Cluster__EnableProxyProtocol: {{ .Values.cluster.enableProxyProtocol | quote }}
+  Cluster__TrustForwardedHeaders: {{ .Values.cluster.trustForwardedHeaders | quote }}
+  {{- range $i, $cidr := .Values.cluster.trustedProxyCidrs }}
+  Cluster__TrustedProxyCidrs__{{ add $i 2 }}: {{ $cidr | quote }}
+  {{- end }}
+  License__PortalBaseUrl: {{ .Values.license.portalBaseUrl | quote }}
+  Storage__Provider: "Postgres"
+  Storage__BlobBackend: {{ ternary "S3" "FileSystem" .Values.s3.enabled | quote }}
+  Storage__Compression: "Zstd"
+  Storage__DataDirectory: "/app/data"
+  Storage__S3__EndpointUrl: {{ .Values.s3.endpointUrl | quote }}
+  Storage__S3__Region: {{ .Values.s3.region | quote }}
+  Storage__S3__BucketName: {{ .Values.s3.bucketName | quote }}
+  Storage__S3__ForcePathStyle: {{ .Values.s3.forcePathStyle | quote }}
+  Bootstrap__DefaultDomain: {{ .Values.mail.defaultDomain | quote }}
+  Bootstrap__AdminEmail: {{ .Values.mail.adminEmail | quote }}
+  Smtp__Enabled: "true"
+  Smtp__OutboundWorkerEnabled: "true"
+  Smtp__ServerHostName: {{ .Values.mail.hostname | quote }}
+  Imap__Enabled: "true"
+  Imap__ServerHostName: {{ .Values.mail.hostname | quote }}
+  ManageSieve__Enabled: "true"
+  ManageSieve__ServerHostName: {{ .Values.mail.hostname | quote }}
+  AntiSpam__EnableEmailAuthChecks: "true"
+  OpenTelemetry__Enabled: {{ .Values.opentelemetry.enabled | quote }}
+  OpenTelemetry__OtlpEndpoint: {{ .Values.opentelemetry.otlpEndpoint | quote }}
+  {{- if .Values.restore.from }}
+  NEXTXCH_RESTORE_FROM: {{ .Values.restore.from | quote }}
+  NEXTXCH_RESTORE_SCOPE: {{ .Values.restore.scope | quote }}
+  NEXTXCH_RESTORE_WITH_CREDENTIALS: {{ .Values.restore.withCredentials | quote }}
+  NEXTXCH_RESTORE_TEST_MAIL: {{ .Values.restore.testMail | quote }}
+  NEXTXCH_RESTORE_S3_ENDPOINT: {{ .Values.restore.s3.endpoint | quote }}
+  NEXTXCH_RESTORE_S3_REGION: {{ .Values.restore.s3.region | quote }}
+  {{- if .Values.restore.mapping }}
+  NEXTXCH_RESTORE_MAPPING: "/restore/mapping.yaml"
+  {{- end }}
+  {{- end }}

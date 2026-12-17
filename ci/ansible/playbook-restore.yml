@@ -1,0 +1,16 @@
+---
+# nextxch restore playbook: ansible-playbook -i inventory.ini playbook-restore.yml -e @restore-vars.yml --ask-vault-pass
+# restore-vars.yml (example):
+#   nextxch_install_mode: container
+#   nextxch_restore_source: s3://dr-bucket/nextxch/
+#   nextxch_restore_mapping_file: mapping.yaml
+#   nextxch_hostname: mail.firma.de
+#   nextxch_default_domain: firma.de
+#   nextxch_admin_email: admin@firma.de
+#   nextxch_admin_password: "{{ vault_nextxch_admin_password }}"
+#   nextxch_backup_passphrase: "{{ vault_nextxch_backup_passphrase }}"
+- name: Rebuild nextxch from a backup
+  hosts: nextxch_target
+  become: true
+  roles:
+    - role: nextxch_restore

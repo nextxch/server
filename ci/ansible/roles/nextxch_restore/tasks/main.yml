@@ -1,0 +1,173 @@
+---
+# Install -> restore configuration and data on the first start (NEXTXCH_RESTORE_FROM) -> checks -> optional DNS step.
+# The restore itself is idempotent and resumable: running the play again continues an interrupted restore and does
+# nothing once first-start.json reports ok.
+
+- name: Check the inputs
+  ansible.builtin.assert:
+    that:
+      - nextxch_restore_source | length > 0
+      - nextxch_admin_password | length > 0
+      - nextxch_install_mode in ['container', 'msi']
+    fail_msg: "Set nextxch_restore_source and nextxch_admin_password (Vault); nextxch_install_mode is container or msi."
+
+# ------------------------------------------------------------------ container (Linux)
+
+- name: Container install and restore
+  when: nextxch_install_mode == 'container'
+  block:
+    - name: Copy the mapping file
+      ansible.builtin.copy:
+        src: "{{ nextxch_restore_mapping_file }}"
+        dest: /etc/nextxch/restore-mapping.yaml
+        mode: "0640"
+      when: nextxch_restore_mapping_file | length > 0
+
+    - name: Start nextxch with the restore on its first start
+      community.docker.docker_container:
+        name: "{{ nextxch_container_name }}"
+        image: "{{ nextxch_image }}"
+        restart_policy: unless-stopped
+        published_ports: ["80:80", "443:443", "25:25", "465:465", "587:587", "143:143", "993:993", "4190:4190"]
+        etc_hosts:
+          host.docker.internal: host-gateway
+        volumes:
+          - "{{ nextxch_data_volume }}:/app/data"
+          - "/etc/nextxch/restore-mapping.yaml:/restore/mapping.yaml:ro"
+        env:
+          Bootstrap__DefaultDomain: "{{ nextxch_default_domain }}"
+          Bootstrap__AdminEmail: "{{ nextxch_admin_email }}"
+          Bootstrap__AdminPassword: "{{ nextxch_admin_password }}"
+          Smtp__ServerHostName: "{{ nextxch_hostname }}"
+          Storage__Provider: "{{ nextxch_storage_provider }}"
+          Storage__PostgresConnectionString: "{{ nextxch_postgres_connection }}"
+          NEXTXCH_RESTORE_FROM: "{{ nextxch_restore_source }}"
+          NEXTXCH_RESTORE_SCOPE: "{{ nextxch_restore_scope }}"
+          NEXTXCH_RESTORE_MAPPING: "{{ '/restore/mapping.yaml' if nextxch_restore_mapping_file | length > 0 else '' }}"
+          NEXTXCH_RESTORE_WITH_CREDENTIALS: "{{ nextxch_restore_with_credentials | string | lower }}"
+          NEXTXCH_BACKUP_PASSPHRASE: "{{ nextxch_backup_passphrase }}"
+          NEXTXCH_RESTORE_TEST_MAIL: "{{ nextxch_restore_test_mail | replace('127.0.0.1', 'host.docker.internal') }}"
+          NEXTXCH_RESTORE_BEARER: "{{ nextxch_restore_bearer }}"
+          NEXTXCH_RESTORE_S3_ENDPOINT: "{{ nextxch_restore_s3_endpoint }}"
+          NEXTXCH_RESTORE_S3_REGION: "{{ nextxch_restore_s3_region }}"
+          NEXTXCH_RESTORE_S3_ACCESS_KEY: "{{ nextxch_restore_s3_access_key }}"
+          NEXTXCH_RESTORE_S3_SECRET_KEY: "{{ nextxch_restore_s3_secret_key }}"
+      no_log: true
+
+    - name: Wait for the restore result
+      ansible.builtin.command: docker exec {{ nextxch_container_name }} cat /app/data/pipeline-restore/first-start.json
+      register: nextxch_restore_marker
+      until: nextxch_restore_marker.rc == 0
+      retries: "{{ (nextxch_restore_timeout_minutes | int) * 6 }}"
+      delay: 10
+      changed_when: false
+
+# ------------------------------------------------------------------ MSI (Windows)
+
+- name: MSI install and restore
+  when: nextxch_install_mode == 'msi'
+  block:
+    - name: The EULA must be accepted for an unattended install
+      ansible.builtin.assert:
+        that: nextxch_accept_eula | bool
+        fail_msg: "Set nextxch_accept_eula: true after reading https://nextxch.com/legal/eula/ (MSI property ACCEPT_EULA=1)."
+
+    - name: Copy the mapping file
+      ansible.windows.win_copy:
+        src: "{{ nextxch_restore_mapping_file }}"
+        dest: "{{ nextxch_msi_data_dir }}\\restore-mapping.yaml"
+      when: nextxch_restore_mapping_file | length > 0
+
+    - name: Restore settings for the first start (machine environment of the service)
+      ansible.windows.win_environment:
+        level: machine
+        variables:
+          NEXTXCH_RESTORE_FROM: "{{ nextxch_restore_source }}"
+          NEXTXCH_RESTORE_SCOPE: "{{ nextxch_restore_scope }}"
+          NEXTXCH_RESTORE_MAPPING: "{{ (nextxch_msi_data_dir + '\\restore-mapping.yaml') if nextxch_restore_mapping_file | length > 0 else '' }}"
+          NEXTXCH_RESTORE_WITH_CREDENTIALS: "{{ nextxch_restore_with_credentials | string | lower }}"
+          NEXTXCH_BACKUP_PASSPHRASE: "{{ nextxch_backup_passphrase }}"
+          NEXTXCH_RESTORE_TEST_MAIL: "{{ nextxch_restore_test_mail }}"
+          NEXTXCH_RESTORE_BEARER: "{{ nextxch_restore_bearer }}"
+          NEXTXCH_RESTORE_S3_ENDPOINT: "{{ nextxch_restore_s3_endpoint }}"
+          NEXTXCH_RESTORE_S3_REGION: "{{ nextxch_restore_s3_region }}"
+          NEXTXCH_RESTORE_S3_ACCESS_KEY: "{{ nextxch_restore_s3_access_key }}"
+          NEXTXCH_RESTORE_S3_SECRET_KEY: "{{ nextxch_restore_s3_secret_key }}"
+      no_log: true
+
+    - name: Install nextxch unattended (the service starts and restores)
+      ansible.windows.win_package:
+        path: "{{ nextxch_msi_path }}"
+        arguments: >-
+          ACCEPT_EULA=1 DEFAULT_DOMAIN={{ nextxch_default_domain }} MAIL_HOSTNAME={{ nextxch_hostname }}
+          ADMIN_EMAIL={{ nextxch_admin_email }} ADMIN_PASSWORD="{{ nextxch_admin_password }}"
+          STORAGE_PROVIDER={{ nextxch_storage_provider }} POSTGRES_CONN="{{ nextxch_postgres_connection }}"
+          DATA_DIR="{{ nextxch_msi_data_dir }}" INSTALLFOLDER="{{ nextxch_msi_install_dir }}"
+        state: present
+      no_log: true
+
+    - name: Wait for the restore result
+      ansible.windows.win_command: cmd /c type "{{ nextxch_msi_data_dir }}\pipeline-restore\first-start.json"
+      register: nextxch_restore_marker
+      until: nextxch_restore_marker.rc == 0
+      retries: "{{ (nextxch_restore_timeout_minutes | int) * 6 }}"
+      delay: 10
+      changed_when: false
+
+    - name: Remove the secrets from the machine environment
+      ansible.windows.win_environment:
+        level: machine
+        state: absent
+        name: "{{ item }}"
+      loop: [NEXTXCH_BACKUP_PASSPHRASE, NEXTXCH_RESTORE_BEARER, NEXTXCH_RESTORE_S3_SECRET_KEY]
+
+# ------------------------------------------------------------------ checks (both)
+
+- name: Restore result
+  ansible.builtin.set_fact:
+    nextxch_restore_result: "{{ nextxch_restore_marker.stdout | from_json }}"
+
+- name: Show the restore result
+  ansible.builtin.debug:
+    var: nextxch_restore_result
+
+- name: The restore must have succeeded (configuration, data and the server-side checks)
+  ansible.builtin.assert:
+    that: nextxch_restore_result.ok | bool
+    fail_msg: "Restore failed: {{ nextxch_restore_result.error | default('') }} {{ nextxch_restore_result.message | default('') }}. Run the play again to continue."
+
+- name: Restart once when the configuration restore staged files for the next start
+  ansible.builtin.command: docker restart {{ nextxch_container_name }}
+  when: nextxch_install_mode == 'container' and (nextxch_restore_result.restartRequired | default(false) | bool)
+
+- name: Restart the service once when files were staged (Windows)
+  ansible.windows.win_service:
+    name: nextxch
+    state: restarted
+  when: nextxch_install_mode == 'msi' and (nextxch_restore_result.restartRequired | default(false) | bool)
+
+- name: /health answers
+  ansible.builtin.uri:
+    url: "http://{{ ansible_host | default(inventory_hostname) }}/health"
+    return_content: true
+  register: nextxch_health
+  until: nextxch_health.status == 200
+  retries: 30
+  delay: 5
+  delegate_to: localhost
+
+# ------------------------------------------------------------------ optional DNS step (instructions only)
+
+- name: DNS/MX records to switch (nothing is changed automatically)
+  ansible.builtin.command: >-
+    docker exec -e NEXTXCH_URL=http://127.0.0.1 -e NEXTXCH_USER={{ nextxch_admin_email }} -e NEXTXCH_PASSWORD={{ nextxch_admin_password }}
+    {{ nextxch_container_name }} nextxch-cli dns {{ nextxch_default_domain }} --bind
+  register: nextxch_dns
+  when: nextxch_dns_step | bool and nextxch_install_mode == 'container'
+  changed_when: false
+  no_log: true
+
+- name: Print the DNS records
+  ansible.builtin.debug:
+    msg: "{{ nextxch_dns.stdout_lines }}"
+  when: nextxch_dns_step | bool and nextxch_install_mode == 'container'

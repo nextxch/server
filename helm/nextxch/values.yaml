@@ -1,0 +1,96 @@
+replicaCount: 3
+
+image:
+  repository: nextxch/server
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+mail:
+  hostname: "mail.example.com"
+  defaultDomain: "example.com"
+  adminEmail: "admin@example.com"
+  adminPassword: ""
+
+license:
+  # Optional Ed25519 signed token (sml1.*) - leave empty for Community Free (up to 6 active user accounts)
+  token: ""
+  portalBaseUrl: "https://nextxch.com"
+
+cluster:
+  enabled: true
+  sessionSigningKey: ""
+  enableProxyProtocol: false
+  trustForwardedHeaders: true
+  # Proxy/ingress ranges whose X-Forwarded-For is trusted (loopback is always trusted). Keep this as narrow as possible.
+  trustedProxyCidrs:
+    - "10.0.0.0/8"
+
+postgres:
+  connectionString: "Host=postgres;Port=5432;Database=nextxch;Username=nextxch;Password=ChangeMe"
+
+s3:
+  enabled: true
+  endpointUrl: "https://fsn1.your-objectstorage.com"
+  region: "eu-central-1"
+  bucketName: "nextxch"
+  forcePathStyle: true
+  accessKey: ""
+  secretKey: ""
+
+mailLoadBalancer:
+  enabled: true
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  annotations: {}
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "60m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+  host: "mail.example.com"
+  tlsSecretName: "nextxch-tls"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+opentelemetry:
+  enabled: true
+  otlpEndpoint: ""
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 256Mi
+  limits:
+    cpu: "2"
+    memory: 1Gi
+
+# Restore on the first start (NEXTXCH_RESTORE_FROM, see deploy/ci/README.md). Empty = off. During the restore run a single
+# replica (replicaCount: 1, autoscaling.enabled: false); the restore is idempotent, later starts skip it.
+restore:
+  # s3://bucket/prefix/, s3://bucket/package.zip, https://host/package.zip or config-backup:<id>
+  from: ""
+  # config | domain:<name> | mailbox:<address> | all
+  scope: "all"
+  # Content of the mapping file (kind RestoreMapping), mounted as /restore/mapping.yaml
+  mapping: ""
+  withCredentials: true
+  # mailpit:host:port or a local mailbox (never an external address); empty = no test mail
+  testMail: ""
+  # Secrets (stored in the chart secret)
+  passphrase: ""
+  bearer: ""
+  s3:
+    endpoint: ""
+    region: "us-east-1"
+    accessKey: ""
+    secretKey: ""

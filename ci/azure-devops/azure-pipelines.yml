@@ -1,0 +1,178 @@
+# nextxch: rebuild a server from a backup (Azure DevOps equivalent of github-actions/nextxch-restore.yml).
+# Create a pipeline from this file (Pipelines > New pipeline > Existing Azure Pipelines YAML file) and run it manually
+# with the parameters below. Runs on a self-hosted agent ON THE NEW HOST with Docker (agent pool "nextxch-target").
+# Steps: plan (dry run) on a throwaway instance -> install as a container with the restore on the first start
+# (NEXTXCH_RESTORE_FROM) -> checks (hash sample, /health, test mail to Mailpit) -> optional DNS step (prints records only).
+# For a Windows host use the Ansible role (deploy/ci/ansible), which installs the MSI unattended.
+#
+# Library > Variable groups > "nextxch-restore" (mark the secrets as secret; they are mapped into the steps explicitly):
+#   NEXTXCH_HOSTNAME, NEXTXCH_DEFAULT_DOMAIN, NEXTXCH_ADMIN_EMAIL          mail.firma.de, firma.de, admin@firma.de
+#   NEXTXCH_ADMIN_PASSWORD        bootstrap admin of the new host (plan and DNS step sign in with it)
+#   NEXTXCH_BACKUP_PASSPHRASE     passphrase or recovery key of the backup
+#   NEXTXCH_PG_CONNECTION         only when the mapping names database provider Postgres (empty otherwise)
+#   NEXTXCH_RESTORE_S3_ENDPOINT, NEXTXCH_RESTORE_S3_REGION, NEXTXCH_RESTORE_S3_ACCESS_KEY, NEXTXCH_RESTORE_S3_SECRET_KEY
+#   NEXTXCH_RESTORE_BEARER        for https:// sources that need a bearer token
+# Environment "production" (Pipelines > Environments): add an approval check so the restore waits for a person.
+# File: deploy/mapping.yaml (environment mapping, see deploy/ci/mapping.example.yaml)
+
+trigger: none
+pr: none
+
+parameters:
+  - name: source
+    displayName: "Backup: s3://bucket/prefix/, s3://bucket/config.zip, https://.../package.zip or a path on the host"
+    type: string
+  - name: scope
+    displayName: "config, domain:<name>, mailbox:<address> or all"
+    type: string
+    default: all
+  - name: planOnly
+    displayName: "Only show the plan (dry run)"
+    type: boolean
+    default: true
+  - name: withCredentials
+    displayName: "Also restore passwords, API keys and the licence"
+    type: boolean
+    default: true
+  - name: dnsStep
+    displayName: "Print the DNS/MX records to switch (no DNS change is made)"
+    type: boolean
+    default: false
+
+variables:
+  - group: nextxch-restore
+  - name: NEXTXCH_IMAGE
+    value: "nextxch/server:latest"
+  - name: MAILPIT_IMAGE
+    value: "axllent/mailpit:v1.21"
+  - name: MAPPING
+    value: deploy/mapping.yaml
+
+stages:
+  - stage: plan
+    displayName: Plan (dry run)
+    jobs:
+      - job: plan
+        pool:
+          name: nextxch-target
+        steps:
+          - checkout: self
+
+          - bash: |
+              docker rm -f nextxch-plan 2>/dev/null || true
+              docker run -d --name nextxch-plan -p 127.0.0.1:18080:80 \
+                -e Bootstrap__DefaultDomain="$NEXTXCH_DEFAULT_DOMAIN" -e Bootstrap__AdminEmail="$NEXTXCH_ADMIN_EMAIL" \
+                -e Bootstrap__AdminPassword="$ADMIN_PASSWORD" -e Smtp__Enabled=false -e Imap__Enabled=false \
+                -e NEXTXCH_RESTORE_S3_ENDPOINT -e NEXTXCH_RESTORE_S3_REGION -e NEXTXCH_RESTORE_S3_ACCESS_KEY -e NEXTXCH_RESTORE_S3_SECRET_KEY \
+                -e NEXTXCH_RESTORE_BEARER "$NEXTXCH_IMAGE"
+              for i in $(seq 1 60); do curl -fsS http://127.0.0.1:18080/health >/dev/null && break; sleep 2; done
+            displayName: Start a throwaway instance for the plan
+            env:
+              ADMIN_PASSWORD: $(NEXTXCH_ADMIN_PASSWORD)
+              NEXTXCH_RESTORE_S3_ACCESS_KEY: $(NEXTXCH_RESTORE_S3_ACCESS_KEY)
+              NEXTXCH_RESTORE_S3_SECRET_KEY: $(NEXTXCH_RESTORE_S3_SECRET_KEY)
+              NEXTXCH_RESTORE_BEARER: $(NEXTXCH_RESTORE_BEARER)
+
+          - bash: |
+              wc=""; [ "$WITH_CREDENTIALS" = "True" ] && wc="--with-credentials"
+              docker run --rm --network host -e NEXTXCH_URL=http://127.0.0.1:18080 -e NEXTXCH_USER="$NEXTXCH_ADMIN_EMAIL" \
+                -e NEXTXCH_PASSWORD="$ADMIN_PASSWORD" -e NEXTXCH_BACKUP_PASSPHRASE -e NO_COLOR=1 \
+                -v "$PWD:/work" -w /work --entrypoint nextxch-cli "$NEXTXCH_IMAGE" \
+                deploy --restore "$RESTORE_SOURCE" --scope "$RESTORE_SCOPE" --map "$MAPPING" --dry-run $wc
+            displayName: Plan (dry run)
+            env:
+              ADMIN_PASSWORD: $(NEXTXCH_ADMIN_PASSWORD)
+              NEXTXCH_BACKUP_PASSPHRASE: $(NEXTXCH_BACKUP_PASSPHRASE)
+              RESTORE_SOURCE: "${{ parameters.source }}"
+              RESTORE_SCOPE: "${{ parameters.scope }}"
+              WITH_CREDENTIALS: "${{ parameters.withCredentials }}"
+
+          - bash: docker rm -f nextxch-plan 2>/dev/null || true
+            displayName: Remove the throwaway instance
+            condition: always()
+
+  - stage: restore
+    displayName: Restore
+    dependsOn: plan
+    condition: "and(succeeded(), eq('${{ parameters.planOnly }}', 'False'))"
+    jobs:
+      - deployment: restore
+        environment: production
+        pool:
+          name: nextxch-target
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                # Test mails of the check land in Mailpit (never at real addresses)
+                - bash: |
+                    docker rm -f nextxch-mailpit 2>/dev/null || true
+                    docker run -d --name nextxch-mailpit -p 127.0.0.1:52025:1025 -p 127.0.0.1:58025:8025 "$MAILPIT_IMAGE"
+                  displayName: Start Mailpit
+
+                - bash: |
+                    docker volume create nextxch-data
+                    docker rm -f nextxch 2>/dev/null || true
+                    provider=Sqlite; [ -n "$NEXTXCH_PG_CONNECTION" ] && provider=Postgres
+                    docker run -d --name nextxch --restart unless-stopped \
+                      -p 80:80 -p 443:443 -p 25:25 -p 465:465 -p 587:587 -p 143:143 -p 993:993 -p 4190:4190 \
+                      --add-host host.docker.internal:host-gateway \
+                      -v nextxch-data:/app/data -v "$PWD/$MAPPING:/restore/mapping.yaml:ro" \
+                      -e Bootstrap__DefaultDomain="$NEXTXCH_DEFAULT_DOMAIN" -e Bootstrap__AdminEmail="$NEXTXCH_ADMIN_EMAIL" \
+                      -e Bootstrap__AdminPassword="$ADMIN_PASSWORD" -e Smtp__ServerHostName="$NEXTXCH_HOSTNAME" \
+                      -e Storage__Provider=$provider -e Storage__PostgresConnectionString="$NEXTXCH_PG_CONNECTION" -e NEXTXCH_PG_CONNECTION \
+                      -e NEXTXCH_RESTORE_FROM="$RESTORE_SOURCE" -e NEXTXCH_RESTORE_SCOPE="$RESTORE_SCOPE" \
+                      -e NEXTXCH_RESTORE_MAPPING=/restore/mapping.yaml -e NEXTXCH_BACKUP_PASSPHRASE \
+                      -e NEXTXCH_RESTORE_WITH_CREDENTIALS="$(echo "$WITH_CREDENTIALS" | tr '[:upper:]' '[:lower:]')" \
+                      -e NEXTXCH_RESTORE_TEST_MAIL=mailpit:host.docker.internal:52025 \
+                      -e NEXTXCH_RESTORE_S3_ENDPOINT -e NEXTXCH_RESTORE_S3_REGION -e NEXTXCH_RESTORE_S3_ACCESS_KEY -e NEXTXCH_RESTORE_S3_SECRET_KEY \
+                      -e NEXTXCH_RESTORE_BEARER "$NEXTXCH_IMAGE"
+                  displayName: Install (container) and restore on the first start
+                  env:
+                    ADMIN_PASSWORD: $(NEXTXCH_ADMIN_PASSWORD)
+                    NEXTXCH_BACKUP_PASSPHRASE: $(NEXTXCH_BACKUP_PASSPHRASE)
+                    NEXTXCH_PG_CONNECTION: $(NEXTXCH_PG_CONNECTION)
+                    NEXTXCH_RESTORE_S3_ACCESS_KEY: $(NEXTXCH_RESTORE_S3_ACCESS_KEY)
+                    NEXTXCH_RESTORE_S3_SECRET_KEY: $(NEXTXCH_RESTORE_S3_SECRET_KEY)
+                    NEXTXCH_RESTORE_BEARER: $(NEXTXCH_RESTORE_BEARER)
+                    RESTORE_SOURCE: "${{ parameters.source }}"
+                    RESTORE_SCOPE: "${{ parameters.scope }}"
+                    WITH_CREDENTIALS: "${{ parameters.withCredentials }}"
+
+                - bash: |
+                    for i in $(seq 1 720); do
+                      if docker exec nextxch test -f /app/data/pipeline-restore/first-start.json; then break; fi
+                      sleep 5
+                    done
+                    docker exec nextxch cat /app/data/pipeline-restore/first-start.json | tee restore-result.json
+                    grep -q '"ok": true' restore-result.json
+                  displayName: Wait for the restore (configuration, data, checks)
+
+                - bash: |
+                    if grep -q '"restartRequired": true' restore-result.json; then docker restart nextxch; fi
+                    for i in $(seq 1 60); do curl -fsS http://127.0.0.1/health && break; sleep 2; done
+                  displayName: Restart once (files staged by the configuration restore apply at the start)
+
+                - bash: |
+                    curl -fsS http://127.0.0.1/health
+                    curl -fsS "http://127.0.0.1:58025/api/v1/search?query=subject:%22nextxch%20restore%20check%22" | grep -q '"messages_count":[1-9]'
+                  displayName: Checks from the outside (/health, test mail arrived in Mailpit)
+
+                - ${{ if eq(parameters.dnsStep, true) }}:
+                    - bash: |
+                        echo "Switch these records when you are ready (nothing is changed automatically):"
+                        docker exec -e NEXTXCH_URL=http://127.0.0.1 -e NEXTXCH_USER="$NEXTXCH_ADMIN_EMAIL" -e NEXTXCH_PASSWORD="$ADMIN_PASSWORD" \
+                          nextxch nextxch-cli dns "$NEXTXCH_DEFAULT_DOMAIN" --bind
+                      displayName: DNS/MX switch (instructions only)
+                      env:
+                        ADMIN_PASSWORD: $(NEXTXCH_ADMIN_PASSWORD)
+
+                - bash: docker rm -f nextxch-mailpit 2>/dev/null || true
+                  displayName: Stop Mailpit
+                  condition: always()
+
+                - publish: restore-result.json
+                  artifact: nextxch-restore-result
+                  condition: always()

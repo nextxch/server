@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://nextxch.com/schemas/nextxch-config-v1.schema.json
+# Example configuration. Start from your own server instead: nextxch-cli config export --split nextxch/
+apiVersion: nextxch/v1
+kind: Manifest
+metadata:
+  name: nextxch
+spec:
+  # Prune (--prune) deletes only inside these areas: objects of other areas are left alone
+  areas: [domains, accounts, sharing, transport]
+---
+apiVersion: nextxch/v1
+kind: Domain
+metadata:
+  name: firma.de
+spec:
+  tenant: default
+  catchAll: null
+  quotaMb: 51200
+  dkim: {mode: dual}
+  mtaSts: {mode: enforce, maxAgeSeconds: 604800, mxHosts: [mail.firma.de]}
+---
+apiVersion: nextxch/v1
+kind: Account
+metadata:
+  name: anna.muster@firma.de
+spec:
+  displayName: Anna Muster
+  role: User
+  quotaMb: 10240
+  aliases: [anna@firma.de]
+  forwarding: null
+  outOfOffice:
+    enabled: false
+---
+apiVersion: nextxch/v1
+kind: Account
+metadata:
+  name: info@firma.de
+spec:
+  type: shared
+  displayName: Info-Postfach
+---
+apiVersion: nextxch/v1
+kind: DistributionList
+metadata:
+  name: team@firma.de
+spec:
+  displayName: Team
+  members: [anna.muster@firma.de]
+  senders: MembersOnly
+---
+apiVersion: nextxch/v1
+kind: Share
+metadata:
+  name: info@firma.de/mailbox -> anna.muster@firma.de
+spec:
+  permissions: [read, write, sendAs]
+---
+apiVersion: nextxch/v1
+kind: SmtpSettings
+metadata:
+  name: server
+spec:
+  outboundSmartHost: smtp.provider.example
+  outboundSmartPort: 587
+  outboundSmartHostUsername: relay@firma.de
+  # Never the password itself: the CI job passes SMARTHOST_PASSWORD from its secret store
+  smartHostPassword: {secretRef: {env: SMARTHOST_PASSWORD}}
