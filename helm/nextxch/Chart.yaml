@@ -1,9 +1,9 @@
 apiVersion: v2
 name: nextxch
-description: Official Helm Chart for Nextxch - Active-Active Enterprise Mail, JMAP, Webmail PWA & GoBD WORM Server (PostgreSQL 18 / Microsoft SQL Server + S3, Zero Redis)
+description: Official Helm Chart for nextxch - Active-Active Enterprise Mail, JMAP, Webmail PWA & GoBD WORM Server (PostgreSQL 18 / Microsoft SQL Server + S3, Zero Redis)
 type: application
-version: 1.6.2
-appVersion: "1.6.7"
+version: 1.6.3
+appVersion: "1.6.8"
 home: https://nextxch.com
 maintainers:
   - name: iqmeta GmbH
