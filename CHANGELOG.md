@@ -2,7 +2,7 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
-## nextxch Server v1.6.8 (2026-12-17)
+## nextxch Server v1.6.8 (2026-12-18)
 
 - **Opt-In nextremote Integration:** Strictly opt-in integration with `nextremote` (completely hidden when disabled) featuring 1-click remote support invitations in Composer, Team Inbox, Calendar events, and Booking pages, clickable live ticket/session status badges in Team Inbox, signed HMAC webhook bridge into Team Inbox & Team Chat, a native ES256 PKCE SSO IdP for self-hosted nextremote Relays, and `--profile remote` in `docker/sovereign-workplace/`.
 - **16 Account Batch Operations:** Expanded tenant-wide bulk management in Admin (quotas, daily send limits, forwarding, roles, enable/disable, forced password reset, MFA policies, archiving/DLP profiles, mailbox merge, and deletion) with mandatory dry-run preview, CSV result export, and full audit logging.
