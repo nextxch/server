@@ -4,14 +4,14 @@ Complete verifiable release archive, checksums, and trust details live at [nextx
 
 ## nextxch Server v1.6.8 (2026-12-17)
 
-- **Opt-In nextremote Integration:** Strictly opt-in integration with `nextremote` featuring 1-click remote support invitations in Composer, Team Inbox, and Booking pages, signed HMAC webhook bridge into Team Inbox & Team Chat, a native ES256 PKCE SSO IdP for self-hosted nextremote Relays, and `--profile remote` in `docker/sovereign-workplace/`.
+- **Opt-In nextremote Integration:** Strictly opt-in integration with `nextremote` (completely hidden when disabled) featuring 1-click remote support invitations in Composer, Team Inbox, Calendar events, and Booking pages, clickable live ticket/session status badges in Team Inbox, signed HMAC webhook bridge into Team Inbox & Team Chat, a native ES256 PKCE SSO IdP for self-hosted nextremote Relays, and `--profile remote` in `docker/sovereign-workplace/`.
 - **16 Account Batch Operations:** Expanded tenant-wide bulk management in Admin (quotas, daily send limits, forwarding, roles, enable/disable, forced password reset, MFA policies, archiving/DLP profiles, mailbox merge, and deletion) with mandatory dry-run preview, CSV result export, and full audit logging.
 - **Webmail Edit as New Email (`resend`):** Re-open sent or existing messages in 1 click as a fresh editable email across reader, conversation threads, and mobile, consistent with `nextxch Desktop v1.2.23`.
 - **Security & Stability Hardening:** Replaced 29 `Results.Forbid()` HTTP 500 responses with clean HTTP 403 JSON, enforced PKCE S256 for Sysop Google OAuth, and fixed the Admin API-key ghost-mail warning display.
 
 ## nextxch Desktop v1.2.23 (2026-12-17)
 
-- **Package Managers (Windows & macOS):** Now installable via `winget install iqmeta.nextxchDesktop` (Authenticode-signed `en-US` / `de-DE` WiX MSIs) and `brew install --cask nextxch/tap/nextxch-desktop` ([`nextxch/homebrew-tap`](https://github.com/nextxch/homebrew-tap), Apple-notarized `arm64` & `x64` DMGs).
+- **macOS Homebrew Cask:** Now installable via `brew install --cask nextxch/tap/nextxch-desktop` ([`nextxch/homebrew-tap`](https://github.com/nextxch/homebrew-tap), Apple-notarized `arm64` & `x64` DMGs).
 
 - **Edit as New Email (`resend`):** Open any sent or existing email directly as a fresh editable message (including recipients, CC/BCC, non-inline attachments, hydrated `cid:` inline images, and original sender alias, without quote wrapping or duplicate signature).
 - **Sender Display Name & RFC 5322 Quoting:** Automatically syncs the server profile display name into local accounts and properly quotes dotted display names (e.g. `company.de`) and UTF-8 umlauts in RFC 5322 `From` headers across JMAP and SMTP.
