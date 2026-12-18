@@ -2,6 +2,13 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## nextxch Server v1.6.9 (2026-12-18)
+
+- **Outlook Calendar Suite (7 Views) & Full Desktop Parity:** Day, Work Week, Week, Next 7 Days, Month, horizontal Schedule View, and Agenda with Overlay/Side-by-Side mode, double mini-calendar, 15/30/60-min time scale, 1-click Focus Time, Daily Tasks bar, `.ics` import/export, 1-click Only filter, keyboard Delete with confirmation, and `Ctrl+Drag` event duplication.
+- **Persistent Calendar Reminders & RFC 5545 Multi-VALARM:** Outlook-style reminder popup with dedicated sound, smart snooze, 1-minute meeting nudge, running-late quick note, Focus/Quiet mode, up to 5 alarms per event (Apple/CalDAV compatible), and cross-device SignalR delta sync.
+- **Clean Email Snippets (JMAP & EWS):** Linear O(n) HTML scanner removes invisible preheader spacers, `<head>`/`<title>`/`<style>` blocks, unrendered template placeholders (`##...##`, `{{...}}`), and raw tracking URLs without ReDoS or LOH overhead.
+- **Security & Performance Audit Hardening:** Team-Inbox write authorization on `nextremote` ticket invites, 64 KiB/timestamp bounds & compact SignalR deltas for reminder state, `DavResourceLimits`/VALARM caps/ETag oracle fix in Calendar, plus `requestAnimationFrame` drag-and-drop and O(E) day indexing in Webmail.
+
 ## nextxch Server v1.6.8 (2026-12-18)
 
 - **Opt-In nextremote Integration:** Strictly opt-in integration with `nextremote` (completely hidden when disabled) featuring 1-click remote support invitations in Composer, Team Inbox, Calendar events, and Booking pages, clickable live ticket/session status badges in Team Inbox, signed HMAC webhook bridge into Team Inbox & Team Chat, a native ES256 PKCE SSO IdP for self-hosted nextremote Relays, and `--profile remote` in `docker/sovereign-workplace/`.

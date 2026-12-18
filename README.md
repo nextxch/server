@@ -1,6 +1,6 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.6.8-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.6.9-2563EB?style=flat-square)](https://nextxch.com/trust/)
 [![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.2.23-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
@@ -59,7 +59,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.6.8
+  docker.io/nextxch/server:1.6.9
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).
