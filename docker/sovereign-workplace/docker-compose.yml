@@ -17,7 +17,7 @@
 
 services:
   nextxch:
-    image: nextxch/server:1.6.9
+    image: nextxch/server:1.7.0
     container_name: nextxch-server
     restart: unless-stopped
     security_opt:

@@ -2,6 +2,26 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.7.0] - 2026-12-19
+
+Synchronized release of **nextxch Server v1.7.0** and **nextxch Desktop v1.7.0**.
+
+### Server & Webmail
+- **Synced RSS / Atom / JSON Feed Reader (`/mail/rss` & `/api/mail/rss/*`):** Full server-backed feed reader with folder organization, card and compact grid views, customizable refresh intervals, ETag/If-Modified-Since background polling, website feed autodiscovery, OPML 2.0 import/export, 1-click AI article translation, and delta sync (`/api/mail/rss/sync`) with `nextxch Desktop v1.7.0`.
+- **Mail Merge Studio & Datasource Hub (`/mail/merge`, `/api/mail/datasources*`, `/api/mail/merge/*`):** Connect CSV/TSV uploads, Excel (`.xlsx`) workbooks, authenticated REST/JSON APIs (with JSONPath extraction & connection tester), CardDAV Contacts, and nextxch Cloud Files; build templates with `{{Placeholder|Fallback}}`, load existing drafts, attach static or per-recipient cloud files, inspect live preview with email/duplicate/placeholder diagnostics, run test sends, and execute rate-limited campaigns with live progress, cancellation, and RFC-safe CSV delivery reports.
+- **Waves 1-3 Webmail Power Suite:** Right Context Sidebar (My Day agenda/tasks + Sender Context), drag-and-drop Recipient Chips across To/CC/BCC, Multi-Signatures & Placeholder Templates, 6x6 Table Picker & Format Painter, Forward as `.eml`, 0-ms Quick Filter Bar & Pills, Favorites & Saved Search Folders, Follow-Up & Watch-for-Reply, QuickSteps, 1-Click Server Rule from Email, Global Attachment Manager, Row Hover Quick-Actions, Conditional Formatting, Reader Zoom, and standalone Calendar Popout.
+- **Local & Cloud AI Pre-Send Check & 1-Click Translation (`/api/mail/ai-assistant/check` & `/translate`):** Pre-send email review in Composer (spelling, tone, missing attachment detection, corrected suggestion), 1-click reader & RSS article translation across languages, and per-domain AI provider overrides with connection testing (`/api/admin/ai-assistant/overrides/test`) and usage metrics.
+
+### nextxch Desktop v1.7.0
+- **Synchronized Version Line & Full Webmail Parity:** Aligned with `nextxch Server v1.7.0`, bringing Synced RSS Reader, Mail Merge Studio & Datasource Hub, Right Context Sidebar (My Day + Sender Context), Recipient Chips, Multi-Signatures & Templates, QuickSteps, Follow-Up & Watch-for-Reply, Conditional Formatting, Global Attachment Manager, recurring calendar `EXDATE` / series truncation (`this`, `this and following`, `all`), native Calendar popout window, and zero PowerShell calls (pure native Win32 APIs).
+
+### Security & Performance Audit Hardening
+- **Linear HTML5 Sanitizer (`SafeHtmlSanitizer`):** Replaced regex sanitization in RSS and Mail Merge HTML rendering with a linear HTML5 tokenizer and text-node encoder blocking mutation XSS (`<<x>img...`), whitespace-obfuscated `</script >`, unclosed tags, SVG/MathML/iframe/form containers, and entity-obfuscated `javascript:` / `data:image/svg+xml` URLs.
+- **Iterative OPML & Bounded XLSX Parsing:** Replaced recursive OPML parsing with an iterative stack (depth cap 16, max 500 entries) preventing stack overflows; enforced XLSX shared-string cell caps (4,096 chars), total table char caps (16M), ZIP entry caps (1,000), 3-letter column ref bounds, and safe `date1904` serial handling.
+- **AI & Datasource SSRF / Secret / OOM Guards:** Enforced SameOrigin secret reuse protection (switching endpoint origin never forwards stored encrypted API keys), `SocketsHttpHandler.ConnectCallback` IP filtering blocking IMDS (`169.254.169.254`), private ranges on tenant overrides, and public IPs under `LocalOnlyStrict`, bounded 2 MiB AI response streaming, and expanded `AiPromptGuard` CSS hidden-text stripping (`width:0`, `clip:rect`, `text-indent:-9999px`).
+- **Inbound SpamGuard & DSN / Webhook Hardening:** Sender-, 7-day-TTL-, and 5-use-replay-bound `nxm2` `VERIFIED_OWN_DSN` tokens; weaponized DSNs with non-DSN attachments or phishing receive zero trust credit and never bypass FTRL or `ALIAS_LEAK_DETECTED`; RFC 2765 SIIT (`::ffff:0:0:0/96`) IP blocking in `WebhookService.IsPrivate`; hardened null-sender notification checks; and CSV formula injection protection on all exported reports.
+- **Desktop Audit Hardening:** Deep-cloned `UiPrefs` cache isolation, 500-entry caps on follow-up/watch-for-reply maps, strict CSS color & `http(s):` URL validation without credentials, and RFC 5545 `EXDATE` (incl. `TZID` & `YYYYMMDD`) accuracy in desktop calendar reminders.
+
 ## nextxch Server v1.6.9 (2026-12-18)
 
 - **Outlook Calendar Suite (7 Views) & Full Desktop Parity:** Day, Work Week, Week, Next 7 Days, Month, horizontal Schedule View, and Agenda with Overlay/Side-by-Side mode, double mini-calendar, 15/30/60-min time scale, 1-click Focus Time, Daily Tasks bar, `.ics` import/export, 1-click Only filter, keyboard Delete with confirmation, and `Ctrl+Drag` event duplication.

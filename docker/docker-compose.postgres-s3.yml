@@ -1,4 +1,4 @@
-# nextxch Server v1.6.9 - High-Availability Reference Stack (PostgreSQL 18 + S3 Object Storage, Zero Redis)
+# nextxch Server v1.7.0 - High-Availability Reference Stack (PostgreSQL 18 + S3 Object Storage, Zero Redis)
 #
 # Uses PostgreSQL 18 LISTEN/NOTIFY for cross-node fanout (IMAP IDLE, JMAP SSE, SignalR, TLS SNI reload)
 # and S3-compatible object storage (Hetzner Object Storage, OVHcloud, IONOS, MinIO, AWS S3) for blobs and
@@ -24,7 +24,7 @@ services:
       retries: 10
 
   nextxch:
-    image: nextxch/server:1.6.9
+    image: nextxch/server:1.7.0
     container_name: nextxch
     restart: unless-stopped
     depends_on:

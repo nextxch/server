@@ -1,7 +1,7 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.6.9-2563EB?style=flat-square)](https://nextxch.com/trust/)
-[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.2.23-059669?style=flat-square)](https://nextxch.com/desktop/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.7.0-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.7.0-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
 
@@ -21,9 +21,19 @@ Official public operations, deployment, Kubernetes/Helm, GitOps, verification, a
 
 - **Single Native Binary (~45 MB Idle RAM):** Runs on Linux (`.deb` / `.tar.gz`), Windows Server (`.msi` service), macOS, Docker (`amd64` / `arm64`), and Kubernetes with SQLite WAL, PostgreSQL 18, or Microsoft SQL Server - zero Redis, zero Kafka, zero multi-container sprawl.
 - **Open Standards + Native Exchange Protocols:** ESMTP, IMAP4rev2, POP3, JMAP (RFC 8620/8621), CalDAV, CardDAV, WebDAV, and ManageSieve included in every tier, plus optional native Microsoft Outlook (MAPI over HTTP, EWS) and Exchange ActiveSync.
-- **All-in-One Workplace Built In:** Webmail PWA (31 languages incl. RTL), Team Inbox on shared mailboxes (assignees, SLA, internal `@notes`), Team Chat, centralized corporate email signatures, Outbound Smart-DLP, WOPI Online Office (Collabora / ONLYOFFICE), local GDPR Ollama AI, GoBD WORM archive with ZUGFeRD/OCR, and a built-in transactional ESP (`/api/v1/send` + SendGrid/Postmark/Resend/Mailgun drop-in adapters).
+- **All-in-One Workplace Built In:** Webmail PWA (31 languages incl. RTL), synced RSS/Atom/JSON Feed reader, Mail Merge Studio & Datasource Hub (CSV, Excel `.xlsx`, REST API, Contacts & Cloud Files), Waves 1-3 Power Suite parity across Webmail and `nextxch Desktop`, Team Inbox on shared mailboxes (assignees, SLA, internal `@notes`), Team Chat, centralized corporate email signatures, Outbound Smart-DLP, WOPI Online Office (Collabora / ONLYOFFICE), local & cloud AI Assistant (Summaries, Drafts, Pre-Send Check & 1-Click Translation), GoBD WORM archive with ZUGFeRD/OCR, and a built-in transactional ESP (`/api/v1/send` + SendGrid/Postmark/Resend/Mailgun drop-in adapters).
 - **Post-Quantum & Zero-Lock-In Security:** Hybrid Post-Quantum TLS 1.3 (`X25519MLKEM768`, FIPS 203), passwordless BSI TR-02102 hybrid device authentication (`Ed25519 + ML-DSA-65`, FIPS 204), Dual-DKIM (`Ed25519 + RSA-2048`), 8-engine AV/SpamGuard, NIS2 incident dossiers, and a 1-click Full-Exit migrator away from nextxch at any time.
 - **Transparent Pricing:** Free forever up to **10 active mailboxes** (unlimited domains, aliases, shared mailboxes, and distribution lists). Business starts at EUR 2.40 down to EUR 1.20 per mailbox/year net.
+
+---
+
+## Highlights in v1.7.0 (Synchronized Server & Desktop Release)
+
+- **Synced RSS / Atom / JSON Feed Reader:** Built-in reader (`/mail/rss` & `nextxch Desktop`) with folders, OPML 2.0 import/export, 1-click AI translation, ETag/If-Modified-Since caching, and delta sync across Webmail and Desktop.
+- **Mail Merge Studio & Datasource Hub:** Connect CSV/TSV, Excel (`.xlsx`), REST/JSON APIs, Contacts, or Cloud Files; personalize with `{{Placeholder|Fallback}}`, attach shared or per-recipient cloud files, validate with live preview & test-send, and execute throttled campaigns with CSV delivery reports.
+- **Waves 1-3 Webmail & Desktop Parity:** Right Context Sidebar (My Day + Sender Context), drag-and-drop Recipient Chips, Multi-Signatures & Placeholder Templates, 6x6 Table Picker & Format Painter, Forward as `.eml`, 0-ms Quick Filter Bar, Favorites & Saved Searches, Follow-Up & Watch-for-Reply, QuickSteps, 1-Click Server Rule, Global Attachment Manager, Conditional Formatting, Reader Zoom & Calendar Popout.
+- **Local & Cloud AI Pre-Send Check & 1-Click Translation:** Pre-send composer review (spelling, tone, missing attachment warning), 1-click reader & RSS translation, and per-domain AI provider overrides with `LocalOnlyStrict` SSRF protection.
+- **Comprehensive Security & Performance Audit:** Linear HTML5 sanitizer blocking mutation XSS, iterative OPML depth/entry bounds, XLSX ZIP/shared-string caps, SameOrigin secret protection, SSRF `ConnectCallback` IP filtering, bounded AI response streaming, sender/TTL/replay-bound `nxm2` DSN verification, and CSV formula injection protection.
 
 ---
 
@@ -59,7 +69,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.6.9
+  docker.io/nextxch/server:1.7.0
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).

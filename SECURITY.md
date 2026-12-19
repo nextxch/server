@@ -6,8 +6,8 @@ Security fixes are backported and shipped immediately for the latest release lin
 
 | Component | Supported Version |
 | :--- | :--- |
-| nextxch Server | `1.6.x` (latest: `1.6.9`) |
-| nextxch Desktop | `1.2.x` (latest: `1.2.23`) |
+| nextxch Server | `1.7.x` (latest: `1.7.0`) |
+| nextxch Desktop | `1.7.x` (latest: `1.7.0`) |
 | nextxch-litewebmail | `1.0.x` (latest: `1.0.2`) |
 
 ## Reporting a Vulnerability
@@ -33,7 +33,7 @@ Report vulnerabilities privately to **iqmeta GmbH**:
 ```bash
 cosign verify \
   --key security/cosign.pub \
-  docker.io/nextxch/server:1.6.9
+  docker.io/nextxch/server:1.7.0
 ```
 
 ### Release Archives & Installers (SHA-256 + Cosign)
