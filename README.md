@@ -1,6 +1,6 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.7.0-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.7.1-2563EB?style=flat-square)](https://nextxch.com/trust/)
 [![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.7.0-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
@@ -27,13 +27,13 @@ Official public operations, deployment, Kubernetes/Helm, GitOps, verification, a
 
 ---
 
-## Highlights in v1.7.0 (Synchronized Server & Desktop Release)
+## Highlights in v1.7.1
 
-- **Synced RSS / Atom / JSON Feed Reader:** Built-in reader (`/mail/rss` & `nextxch Desktop`) with folders, OPML 2.0 import/export, 1-click AI translation, ETag/If-Modified-Since caching, and delta sync across Webmail and Desktop.
-- **Mail Merge Studio & Datasource Hub:** Connect CSV/TSV, Excel (`.xlsx`), REST/JSON APIs, Contacts, or Cloud Files; personalize with `{{Placeholder|Fallback}}`, attach shared or per-recipient cloud files, validate with live preview & test-send, and execute throttled campaigns with CSV delivery reports.
-- **Waves 1-3 Webmail & Desktop Parity:** Right Context Sidebar (My Day + Sender Context), drag-and-drop Recipient Chips, Multi-Signatures & Placeholder Templates, 6x6 Table Picker & Format Painter, Forward as `.eml`, 0-ms Quick Filter Bar, Favorites & Saved Searches, Follow-Up & Watch-for-Reply, QuickSteps, 1-Click Server Rule, Global Attachment Manager, Conditional Formatting, Reader Zoom & Calendar Popout.
-- **Local & Cloud AI Pre-Send Check & 1-Click Translation:** Pre-send composer review (spelling, tone, missing attachment warning), 1-click reader & RSS translation, and per-domain AI provider overrides with `LocalOnlyStrict` SSRF protection.
-- **Comprehensive Security & Performance Audit:** Linear HTML5 sanitizer blocking mutation XSS, iterative OPML depth/entry bounds, XLSX ZIP/shared-string caps, SameOrigin secret protection, SSRF `ConnectCallback` IP filtering, bounded AI response streaming, sender/TTL/replay-bound `nxm2` DSN verification, and CSV formula injection protection.
+- **Account & Domain Lifecycle Hardening + Admin Recycle Bin:** Immediate email address release on soft-delete across all 7 delete paths, new Admin Cockpit **Deleted Accounts (Recycle Bin)** with Restore (including alternate target email) and GDPR Art. 17 Permanent Erase (primary email PII erasure, WORM-safe blob refcounts, full cascade), startup auto-repair for legacy soft-deleted accounts & quota drift, self-healing `principals.used_bytes` across SQLite/PostgreSQL/SQL Server, plus "Empty Entire Mailbox (All Folders)".
+- **Domain, Security & Admin Stability Fixes:** Domain Rename primary-address fix, Phantom Domain-Delete deadlock fix (`ArchiveMailbox` cascade) & alias-domain guard, immediate Drive/Public-Folder group rights revocation on group soft-delete, CLI `PATCH Account` data-loss fix & real `delete Domain`, Admin self-lockout guards, and localized Admin UI error formatting across all 31 languages.
+- **Migration, Import & Sync Idempotency:** Folder-scoped 3-tier deduplication (SHA-256 + normalized `Message-ID` + fallback fingerprint) and per-mailbox concurrency locking across IMAP, Exchange EWS, Microsoft 365, hMailServer, PST, and Account Merge.
+- **MailEnable, Large-Mailbox IMAP, EWS & M365 Hardening:** Resilient IMAP migration (`UID SEARCH ALL`/`UID FETCH`, `EXAMINE -> SELECT`, `BODY.PEEK[] -> RFC822`, mid-folder auto-reconnect/resume, EOF loop fix, STARTTLS, Modified UTF-7, `INTERNALDATE` + trailing `FLAGS`), Exchange EWS batch bisect & transient retries, EWS Sync >512 pagination fix, Microsoft 365 `ImmutableId` & retries, Self-Restore search re-indexing, and RSS canonical URL deduplication.
+- **Cross-DB Test Coverage & 1.7.x Foundation:** 50+ new cross-DB unit & integration tests across SQLite, PostgreSQL, and SQL Server, building on the `1.7.x` feature line (Synced RSS Reader, Mail Merge Studio & Datasource Hub, Waves 1-3 Webmail & `nextxch Desktop v1.7.0` parity, and AI Pre-Send Check & Translation).
 
 ---
 
@@ -69,7 +69,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.7.0
+  docker.io/nextxch/server:1.7.1
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).

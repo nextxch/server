@@ -49,7 +49,7 @@ docker run -d --name nextxch-verify-1 --restart unless-stopped \
   -e Bootstrap__AdminEmail=worker@verify1.example.com \
   -e Bootstrap__AdminPassword="$(openssl rand -base64 24)" \
   -e Bootstrap__DefaultDomain=verify1.example.com \
-  nextxch/server:1.7.0
+  nextxch/server:1.7.1
 ```
 
 Terminate HTTPS for `https://verify1.example.com` in front of `127.0.0.1:8080` and register the HTTPS worker URL in **Admin -> ESP Studio -> Email Verify** (where you can also generate a ready-to-run `docker-compose.yml` with 1 click).

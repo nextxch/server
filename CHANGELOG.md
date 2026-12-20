@@ -2,6 +2,23 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.7.1] - 2026-12-20
+
+Maintenance, lifecycle, and migration reliability release for **nextxch Server v1.7.1** (compatible with `nextxch Desktop v1.7.0`).
+
+### Account & Domain Lifecycle
+- **Immediate Address Release & Admin Recycle Bin:** Soft-deleting an account now releases its email address immediately across all 7 delete paths, enabling immediate re-creation or reuse. A new Admin Cockpit **Deleted Accounts (Recycle Bin)** view supports one-click **Restore** (including restoring into an alternate target email address) and **GDPR Art. 17 Permanent Erase**.
+- **GDPR Art. 17 Permanent Erase & WORM Safety:** Permanent erasure scrubs primary email PII, cascades cleanly across all dependent records, and preserves WORM-safe blob reference counts so legal-hold/GoBD archive blobs remain intact.
+- **Startup Auto-Repair & Self-Healing Quotas:** Added startup auto-repair for legacy soft-deleted accounts and quota drift, alongside self-healing `principals.used_bytes` accounting across SQLite, PostgreSQL, and Microsoft SQL Server.
+- **Domain Rename & Delete Hardening:** Fixed primary-address updates during Domain Rename, resolved the phantom Domain-Delete deadlock via proper `ArchiveMailbox` cascade cleanup, and added an alias-domain deletion guard.
+- **Security & Admin Operations Hardening:** Immediately revokes Drive and Public-Folder group access rights upon group soft-delete; fixed CLI `PATCH Account` data loss and implemented real CLI `delete Domain`; added Admin self-lockout guards; added a new **"Empty Entire Mailbox (All Folders)"** action; and eliminated `[object Object]` error messages in the Admin UI across all 31 languages.
+
+### Migration, Import & Sync Idempotency
+- **3-Tier Folder-Scoped Deduplication & Concurrency Lock:** Re-running or resuming imports now uses folder-scoped 3-tier deduplication (SHA-256 content hash + normalized `Message-ID` + fallback header fingerprint) with a per-mailbox concurrency lock across IMAP, Exchange EWS, Microsoft 365, hMailServer, PST, and Account Merge.
+- **MailEnable & Large-Mailbox IMAP Hardening:** Hardened the IMAP migrator with `UID SEARCH ALL` / `UID FETCH`, `EXAMINE -> SELECT` and `BODY.PEEK[] -> RFC822` fallbacks, mid-folder auto-reconnect and resume, EOF infinite-loop protection, STARTTLS support, Modified UTF-7 folder decoding, and accurate `INTERNALDATE` + trailing `FLAGS` parsing.
+- **Exchange EWS, Microsoft 365, Self-Restore & RSS Sync Fixes:** Added Exchange EWS batch bisection and transient retry backoff, fixed EWS Sync pagination beyond 512 items, enabled Microsoft 365 `ImmutableId` tracking with transient retries, added automatic search re-indexing after Self-Restore, and introduced canonical URL deduplication for RSS feed entries.
+- **Cross-DB Test Suite Expansion:** Added 50+ new cross-DB unit and integration tests covering SQLite, PostgreSQL, and Microsoft SQL Server.
+
 ## [1.7.0] - 2026-12-19
 
 Synchronized release of **nextxch Server v1.7.0** and **nextxch Desktop v1.7.0**.
