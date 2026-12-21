@@ -2,6 +2,24 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.8.1] - 2026-12-21
+
+Synchronized release of **nextxch Server v1.8.1** and **nextxch Desktop v1.8.1** introducing 1-Click Instant `nextxch Meet` with automatic Desktop Host/Member Pre-Auth, resolving all follow-up audit findings (`S-1` through `S-10` and `D-1` through `D-7`), and aligning 38 Desktop-Server API contracts permanently guarded by `DesktopApiContractTests`.
+
+### nextxch Meet 1-Click Instant Meetings & Pre-Auth
+- **1-Click Instant Meetings:** Start instant `nextxch Meet` video calls directly from Team Chat, Calendar, and the Command Palette without extra dialogs.
+- **Automatic Desktop Host & Member Pre-Auth:** Authenticated `nextxch Desktop v1.8.1` hosts and tenant members automatically receive pre-authorized join tokens for native Meet windows, eliminating self-lobby waiting while enforcing exact `(host, port)` origin pinning.
+
+### Server Audit 1.8.0 Follow-Up Hardening (`S-1` - `S-10`) & Auth
+- **Meet Reconnect, Race & LiveKit Fixes (`S-1`, `S-2`, `S-3`, `S-4`, `S-10`):** Admitted lobby guests now reconnect cleanly without leaving ghost peers or leaking `MaxMeshParticipants` slots (`S-1`); post-`AddToGroupAsync` connection ownership verification closes join/eviction/kick races (`S-2`); clarified anonymous-kick behavior recommending room lock or lobby (`S-3`); `AdmitGuest` prepares ICE servers and LiveKit upgrades before mutating room/group state (`S-4`); LiveKit SFU mode keeps SignalR connected for live host moderation and lobby admission (`S-10`).
+- **SQL WORM Filter, Partial DB Indexes & Query Performance (`S-5`, `S-8`):** Added native SQL `retain_until_utc IS NOT NULL` filtering backed by partial indexes across SQLite, PostgreSQL, and Microsoft SQL Server so WORM RAG fallback finds older archived emails reliably (`S-5`), plus an optional `IncludeTotal` flag on `MessageListQuery` skipping unnecessary `SELECT COUNT(*)` queries (`S-8`).
+- **Admin UI Ephemeral TURN Guidance (`S-9`):** Added a bilingual DE/EN helper hint on `nmTurnUser` in Admin Chat & Meetings recommending leaving the username empty for ephemeral HMAC-SHA1 TURN REST credentials rather than static passwords. (Design decisions `S-6` fail-closed quota lease and `S-7` 500-entry kick cap remain documented by design.)
+- **Hybrid-PQC Device JWT on User-Owned `/api/auth/*`:** Passwordless `nextxch Desktop` Hybrid-PQC Device JWTs (`Ed25519 + ML-DSA-65`) now work on user-owned `/api/auth/*` endpoints while preserving Step-Up Auth enforcement and Admin isolation.
+
+### nextxch Desktop v1.8.1
+- **38 Desktop-Server API Contract Fixes & `DesktopApiContractTests`:** End-to-end alignment covering WOPI MS-WOPI POST Online Office, Private Channels (`isPrivate`), Pre-Send Smart-DLP, Step-Up Auth + `X-Step-Up-Token`, Files/Move/Copy/Shares/SecureShare/WebDAV, Polls/Bookings/Forms, Team Inbox, Sweep, Server Search, Theme/Wallpaper Sync, ICS Deduplication, and Visual Rules, backed by the new permanent `DesktopApiContractTests` Pre-Rollout integration suite.
+- **Desktop Rust & UI Security Hardening (`D-1` - `D-7`):** Own IP and IDN account servers are trusted natively before IP/punycode warnings (`D-1`), meeting UI copy and buttons accurately reflect native window vs. OS browser launch with dead `.catch` removed (`D-2`), URL and Pre-Auth matching enforces exact `(host, port)` equality (`D-5`), and native Meet windows block downloads (`D-7`) while opening external chat links safely in the OS browser. Zero PowerShell invocations maintained in `.exe` and `.msi`.
+
 ## [1.8.0] - 2026-12-21
 
 Synchronized flagship release of **nextxch Server v1.8.0** and **nextxch Desktop v1.8.0** introducing the Local Mailbox AI Assistant (GDPR RAG), built-in zero-setup `nextxch Meet` video meetings, and comprehensive security and performance audit hardening across Server, Webmail, and Desktop.
