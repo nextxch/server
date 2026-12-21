@@ -1,7 +1,7 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.7.1-2563EB?style=flat-square)](https://nextxch.com/trust/)
-[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.7.0-059669?style=flat-square)](https://nextxch.com/desktop/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.8.0-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.8.0-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
 
@@ -27,13 +27,13 @@ Official public operations, deployment, Kubernetes/Helm, GitOps, verification, a
 
 ---
 
-## Highlights in v1.7.1
+## Highlights in v1.8.0
 
-- **Account & Domain Lifecycle Hardening + Admin Recycle Bin:** Immediate email address release on soft-delete across all 7 delete paths, new Admin Cockpit **Deleted Accounts (Recycle Bin)** with Restore (including alternate target email) and GDPR Art. 17 Permanent Erase (primary email PII erasure, WORM-safe blob refcounts, full cascade), startup auto-repair for legacy soft-deleted accounts & quota drift, self-healing `principals.used_bytes` across SQLite/PostgreSQL/SQL Server, plus "Empty Entire Mailbox (All Folders)".
-- **Domain, Security & Admin Stability Fixes:** Domain Rename primary-address fix, Phantom Domain-Delete deadlock fix (`ArchiveMailbox` cascade) & alias-domain guard, immediate Drive/Public-Folder group rights revocation on group soft-delete, CLI `PATCH Account` data-loss fix & real `delete Domain`, Admin self-lockout guards, and localized Admin UI error formatting across all 31 languages.
-- **Migration, Import & Sync Idempotency:** Folder-scoped 3-tier deduplication (SHA-256 + normalized `Message-ID` + fallback fingerprint) and per-mailbox concurrency locking across IMAP, Exchange EWS, Microsoft 365, hMailServer, PST, and Account Merge.
-- **MailEnable, Large-Mailbox IMAP, EWS & M365 Hardening:** Resilient IMAP migration (`UID SEARCH ALL`/`UID FETCH`, `EXAMINE -> SELECT`, `BODY.PEEK[] -> RFC822`, mid-folder auto-reconnect/resume, EOF loop fix, STARTTLS, Modified UTF-7, `INTERNALDATE` + trailing `FLAGS`), Exchange EWS batch bisect & transient retries, EWS Sync >512 pagination fix, Microsoft 365 `ImmutableId` & retries, Self-Restore search re-indexing, and RSS canonical URL deduplication.
-- **Cross-DB Test Coverage & 1.7.x Foundation:** 50+ new cross-DB unit & integration tests across SQLite, PostgreSQL, and SQL Server, building on the `1.7.x` feature line (Synced RSS Reader, Mail Merge Studio & Datasource Hub, Waves 1-3 Webmail & `nextxch Desktop v1.7.0` parity, and AI Pre-Send Check & Translation).
+- **Local Mailbox AI Assistant (GDPR RAG Copilot Alternative):** Interactive actor-scoped RAG chat (`POST /api/mail/ai-assistant/chat`) directly inside Webmail and `nextxch Desktop v1.8.0` across Mail (including PDF, ZUGFeRD 2.2/XRechnung, and Office attachments), Calendar (honoring shared calendar private/free-busy masking), Drive/Files (`RootPath` and `FileRights.Read`), and Personal Online Archive. Returns clickable inline citations, follow-up suggestions, and 1-click reply drafts (`draftReply`) with 100% local Ollama / LM Studio / vLLM zero-cloud mode, strict S/MIME & PGP encrypted exclusion, prompt-injection nonce fencing, and pre-retrieval quota leases.
+- **Built-In Zero-Setup `nextxch Meet` (WebRTC P2P, STUN/TURN & LiveKit SFU Upgrade):** Out-of-the-box sovereign video meetings with zero external containers: WebRTC P2P mesh (up to 6 participants with adaptive bitrate limits), SignalR signaling (`/hubs/meet`), integrated RFC 5389 UDP STUN server (port 3478, per-IP rate limits), ephemeral HMAC-SHA1 TURN REST credentials (issued only after auth or host lobby admission), seamless automatic LiveKit SFU upgrade with RoomService moderation (`KickPeer`/`MutePeer`/`EndRoom`), 60-bit room codes, restart persistence, guest lobby, visible External Viewer warnings, full Team-Chat-grade room chat, and deep Calendar, Booking, Polls, Team Chat, and `nextxch Desktop v1.8.0` integration.
+- **Comprehensive 1.8.0 Security & Performance Audit Hardening:** Pre-retrieval RAG concurrency gate (`503 AI_BUSY`), paginated fallback retrieval, bounded WORM scans, zero-ReDoS draft parsing, extracted-text caching; enforced Meet kick bans & single-session eviction, per-user/per-tenant room caps with scheduled-room protection, Hub/Lobby rate limits, guest privacy redaction (no `PrincipalId`/emails), and strict same-origin Webmail Meet checks.
+- **Critical Server & Cross-DB Stability Hardening:** Resolves SQL Server Error 8622 in `DequeueNextSmtpAsync` across SQL Server, PostgreSQL 18, and SQLite; eliminates Windows file-sharing IOExceptions in Human Gatekeeper via atomic temp swap; neutralizes Forms CSV formula injection; adds single-node SignalR session revocation and strict WebAuthn 400/401 validation.
+- **`nextxch Desktop v1.8.0` (Windows, macOS & Raspberry Pi 5):** Adds Local Mailbox AI Assistant right-sidebar tab and 1-click `nextxch Meet` integration; fixes outbound S/MIME signing to sign SHA-256 digests; restricts native meeting windows to own account hosts and `meet.nextxch.com`; hardens updater staging (Win32 DACL + `FILE_SHARE_READ` TOCTOU lock, macOS Team-ID pinning, RAII lock release) while preserving zero PowerShell calls in `.exe` and `.msi`.
 
 ---
 
@@ -69,7 +69,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.7.1
+  docker.io/nextxch/server:1.8.0
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).

@@ -2,6 +2,27 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.8.0] - 2026-12-21
+
+Synchronized flagship release of **nextxch Server v1.8.0** and **nextxch Desktop v1.8.0** introducing the Local Mailbox AI Assistant (GDPR RAG), built-in zero-setup `nextxch Meet` video meetings, and comprehensive security and performance audit hardening across Server, Webmail, and Desktop.
+
+### Local Mailbox AI Assistant (GDPR RAG)
+- **Actor-Scoped Mailbox AI Chat (`/api/mail/ai-assistant/status`, `POST /api/mail/ai-assistant/chat`):** Interactive multi-turn AI chat directly in Webmail and `nextxch Desktop v1.8.0` retrieving strictly actor-scoped context across Mail (including PDF, ZUGFeRD 2.2/XRechnung, and Office attachments), Calendar (honoring shared calendar private/free-busy masking), Drive/Files (`RootPath` and `FileRights.Read`), and Personal Online Archive.
+- **Grounded Citations & 1-Click Reply Drafts:** Returns inline clickable citations (`[1]`, `[2]`), suggested follow-up prompts, and optional 1-click reply drafts (`draftReply`) with 100% local Ollama / LM Studio / vLLM zero-cloud support, admin policy toggle (`allowMailboxChat`), and per-domain/per-account overrides.
+
+### Built-In Zero-Setup `nextxch Meet`
+- **Zero-Container WebRTC Video Meetings (`/meet/{code}`, `/hubs/meet`, `/api/mail/meet/*`):** WebRTC P2P mesh (up to 6 participants with adaptive bitrate/resolution scaling), SignalR signaling, integrated RFC 5389 UDP STUN server (port 3478), optional ephemeral HMAC-SHA1 TURN REST credentials, and seamless automatic upgrade to LiveKit SFU for larger meetings.
+- **Branded Portal, External Viewer Warnings & Deep Groupware Integration:** Pre-join camera/mic preview, guest lobby with host admission, visible External Viewer warnings (stage banner, participant badges, chat composer strip), Team-Chat-grade room chat (grouped avatars, clickable links, Markdown), room lock, screen sharing, strict CSP/`Permissions-Policy` headers, and 1-click integration across Calendar events, Booking pages (`/book/`), Group Scheduling Polls, Team Chat, Instant Meetings, and `nextxch Desktop v1.8.0`.
+
+### Security & Performance Audit Hardening
+- **Mailbox AI RAG Hardening:** Pre-retrieval quota and concurrency lease (`RagUsageLease` + `_retrievalGate` `503 AI_BUSY`), paginated fallback retrieval via `ListMessagesPageAsync`, bounded WORM scans (`200/folder`, `1,000/total`), strict exclusion of S/MIME, PGP/MIME, Hybrid-PQC, and Inline-PGP encrypted emails from AI context (no auto-decrypt, no key harvesting), zero-ReDoS linear `ParseDraftReplyBlock`, newest-8 `SanitizeHistory`, extracted attachment/Drive text caching (`SetCachedAttachmentTextAsync`), bounded <= 1-year explicit-year calendar windows, and streaming blob reads without full-copy overhead.
+- **nextxch Meet & Webmail Hardening:** TURN credentials never exposed publicly on `/meet/{code}` or `/info` (delivered only after authentication or host lobby admission via `LobbyAdmitted`); enforced `KickedPeerIds`/`KickedPrincipalIds` bans (`403 KICKED`) and single-session `SessionReplaced` eviction; per-user (20) and per-tenant (200) room caps, creation rate-limit (429), scheduled-room protection (`StartsAtUtc`), atomic JSON restart persistence, and periodic 10-minute cleanup; LiveKit Twirp RoomService moderation propagation (`RemoveParticipant`/`MutePublishedTrack`/`DeleteRoom`) with 15-minute join tokens and zero query-string token leakage; 60-bit CSPRNG room codes (`nxm-xxxx-xxxx-xxxx`); per-connection Hub and per-IP STUN rate limits; guest privacy redaction (zero `PrincipalId`/emails); runtime `NextxchMeet.Enabled` enforcement; single `chatHistory` delivery with incremental DOM append; and strict same-origin `/meet/` detection in Webmail Calendar and Meeting Polls.
+- **Server & Cross-DB Stability Hardening:** Fixed critical SQL Server Error 8622 in `DequeueNextSmtpAsync` across SQL Server, PostgreSQL 18, and SQLite; eliminated Windows file-sharing IOExceptions in Human Gatekeeper (`ActiveSpamDefenseRuntimeService`) via atomic temp swap and shared reads; neutralized CSV formula injection in Forms exports; added single-node SignalR session revocation and strict WebAuthn 400/401 validation; and closed 11 frontend/admin/Service-Worker contract fixes.
+
+### nextxch Desktop v1.8.0
+- **Mailbox AI Assistant & `nextxch Meet` Integration:** Native right-sidebar Assistant tab with citations and 1-click compose drafts plus 1-click `nextxch Meet` links across Calendar and Team Chat.
+- **Desktop Security, S/MIME & Updater Hardening:** Fixed outbound S/MIME signing to sign the SHA-256 digest instead of raw body bytes; restricted native meeting windows strictly to own account hosts and `meet.nextxch.com` (separate `office` purpose for WOPI editors); added macOS Team-ID pinning (`JSRWPKD8C9`), Windows private-staging protected Win32 DACL + `FILE_SHARE_READ` TOCTOU handle lock across SHA-256/Authenticode verification and installer launch, RAII `UpdateInstallGuard` lock release on failed installs, fail-closed `localOnly` defaults, server `draftReply.to/cc/bcc` rejection, and full lexical Rust `#[cfg(test)]` production-code scanning verifying zero PowerShell invocations in `.exe` and `.msi`.
+
 ## [1.7.1] - 2026-12-20
 
 Maintenance, lifecycle, and migration reliability release for **nextxch Server v1.7.1** (compatible with `nextxch Desktop v1.7.0`).
