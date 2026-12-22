@@ -2,6 +2,16 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.8.3] - 2026-12-22
+
+Hotfix release for **nextxch Server v1.8.3** (compatible with `nextxch Desktop v1.8.2`) fixing Webmail `/mail/chat` deep-link and `F5` reload routing, Team-Chat message deep-link parameter collisions, and Service Worker fallback edge cases, backed by permanent automated parity and Playwright Chromium E2E regression guards.
+
+### nextxch Server v1.8.3
+- **Webmail `/mail/chat` Deep-Link & `F5` Reload Fix:** `WebmailShellFallback.cs` and `router.js` now route `/mail/chat` and `/mail/chat/<channelId>` identically to all other 11 webmail apps, preserving direct channel navigation and clean `F5` reloads without 404 errors.
+- **Team-Chat Message Deep-Link Fix:** `/mail/chat?channel=<id>&msg=<id>` and `?app=chat&channel=...&msg=...` no longer collide with email `?msg=` handling in `app.js`, jumping directly to the target chat message.
+- **Service Worker Navigation & Static Fallback Hardening (`sw.js` `v238`):** `sw.js` never resolves `undefined` inside `event.respondWith` (returning explicit HTTP 503 responses to prevent Chromium `ERR_INVALID_RESPONSE`), plus explicit network-only bypass rules for `/secureshare/`, `/unblock/`, and `/api/secureshare/`.
+- **Permanent Automated Regression Guards:** Added a 5-way webmail app parity test (`index.html`, `app.js`, `router.js`, `WebmailShellFallback.cs`, `DemoEndpoints.cs`), a dynamic HTTP-200 integration test covering every `KnownViewRoutes` entry, and Playwright Chromium E2E Scenario 8 (`Server.Webmail.DeepLinksReloadAndChatE2E`) verifying real `F5` reload with an active Service Worker on `/mail/chat`, `/mail/calendar`, `/mail/files`, `/mail/rss`, and `/mail/merge` plus live Team-Chat message deep-link jump.
+
 ## [1.8.2] - 2026-12-22
 
 Synchronized release of **nextxch Server v1.8.2** and **nextxch Desktop v1.8.2** delivering comprehensive multi-OS installer, packaging, code-signing, media-permission, and auto-updater hardening across Windows, macOS, Linux, Docker, Helm, and Raspberry Pi 5, backed by new automated platform quality gates.
