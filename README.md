@@ -1,7 +1,7 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.8.1-2563EB?style=flat-square)](https://nextxch.com/trust/)
-[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.8.1-059669?style=flat-square)](https://nextxch.com/desktop/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.8.2-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.8.2-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
 
@@ -27,13 +27,12 @@ Official public operations, deployment, Kubernetes/Helm, GitOps, verification, a
 
 ---
 
-## Highlights in v1.8.1
+## Highlights in v1.8.2
 
-- **`nextxch Meet` 1-Click Instant Meetings & Desktop Host/Member Pre-Auth:** Start instant video meetings in 1 click directly from Team Chat, Calendar, and Command Palette; authenticated `nextxch Desktop v1.8.1` hosts and tenant members automatically receive pre-authorized join tokens for native Meet windows (no self-lobby wait).
-- **Complete 1.8.0 Audit Follow-Up Hardening (`S-1` to `S-10`):** Admitted lobby guests reconnect cleanly with zero ghost peers (`S-1`); post-`AddToGroupAsync` connection ownership verification closes join/eviction/kick races (`S-2`); anonymous-kick guidance (`S-3`); `AdmitGuest` prepares ICE and LiveKit before mutating room state (`S-4`); native SQL WORM filter (`retain_until_utc IS NOT NULL`) with partial DB indexes across SQLite, PostgreSQL, and SQL Server plus optional `IncludeTotal` skipping extra `COUNT(*)` queries (`S-5`/`S-8`); DE/EN ephemeral TURN Admin UI hint (`S-9`); active SignalR moderation and lobby admission in LiveKit SFU mode (`S-10`).
-- **Desktop Hybrid-PQC Device JWT on `/api/auth/*`:** Passwordless `nextxch Desktop` device JWTs (`Ed25519 + ML-DSA-65`) now access user-owned `/api/auth/*` endpoints seamlessly while preserving Step-Up Auth and Admin boundaries.
-- **`nextxch Desktop v1.8.1` (38 API Contract Fixes, `D-1`..`D-7` Hardening & `DesktopApiContractTests`):** Aligns 38 Desktop-Server contracts (WOPI MS-WOPI POST Online Office, Private Channels `isPrivate`, Pre-Send Smart-DLP, Step-Up Auth + `X-Step-Up-Token`, Files/Move/Copy/Shares/SecureShare/WebDAV, Polls/Bookings/Forms, Team Inbox, Sweep, Server Search, Theme/Wallpaper Sync, ICS Deduplication, Visual Rules), adds native IP/IDN own-server trust (`D-1`), accurate native vs. browser meeting copy (`D-2`), port-exact origin/Pre-Auth matching (`D-5`), Meet window download blocking + safe external chat links (`D-7`), and the new permanent `DesktopApiContractTests` Pre-Rollout Guard (zero PowerShell in `.exe` and `.msi`).
-- **Built on v1.8.0 Sovereignty Flagships:** Local Mailbox AI Assistant (actor-scoped GDPR RAG across Mail incl. PDF/ZUGFeRD, Calendar, Drive & SQL-filtered WORM Archive with clickable citations, 1-click reply drafts, S/MIME/PGP exclusion & local Ollama/LM Studio/vLLM zero-cloud mode) and built-in zero-setup `nextxch Meet` (WebRTC P2P + RFC 5389 STUN + ephemeral TURN + LiveKit SFU upgrade).
+- **`nextxch Desktop v1.8.2` (macOS Camera/Mic Entitlements, Inner-Binary Signing & Multi-OS Updater Hardening):** macOS Hardened Runtime entitlements (`camera`, `audio-input`) + explicit `on_permission_request` handler for camera, microphone, and screen sharing in `nextxch Meet` across macOS, Windows, and Linux; Tauri `signCommand` Authenticode signing of the inner `nextxch-desktop.exe` in MSI/NSIS and `uninstall.exe` (`CN=iqmeta GmbH`); `Secure="yes"` on `INSTALLDIR`; Windows Portable single-instance release & SQLite WAL close; `WinVerifyTrust` CRL offline fallback; Linux `.deb` relaunch without `(deleted)` `ENOENT` & hard abort on tamper exit code `97`; macOS `codesign -R=...` + `Identifier` pinning + atomic bundle swap with rollback; hardened Homebrew Cask (`uninstall quit`, `big_sur`, platform-aware `livecheck`).
+- **`nextxch Server v1.8.2` (Self-Updater Rollback, Built-In `--healthcheck` & Fail-Closed Installers):** `sudo bash` instead of `sudo sh`, Windows `apply-update.ps1` with backup/`robocopy` verification/rollback, macOS `launchd` dual-process guard, Unix in-place rollback + `nextxch-cli` `0755`, cross-platform asset-swap guard in `CheckSignedRelease`, Intel Mac RID fix, download stall timeout, built-in `dotnet /app/Nextxch.Server.dll --healthcheck` (no `curl` needed in containers), and `Cache-Control: no-cache` on `/api/releases/latest`.
+- **Fail-Closed Packaging, Compose & Helm Hardening:** Fail-closed SHA-256 & Authenticode checks in `install.sh` / `install.ps1`, Docker host `nextxch-cli` wrapper fix, `install-macos.sh` self-copy fix, WiX `Package.wxs` `HideTarget="yes"`, `Configure-NextxchInstance.ps1` ACL/stderr hardening, `deb/postinst` JSON escaping + `postrm` + `PackagerTool` (`Pax`, `ca-certificates`/`tzdata`/`libicu78`), Postgres 18 `/var/lib/postgresql` & S3 Compose fixes, Helm `.Chart.AppVersion`, and mandatory automated platform quality gates.
+- **Built on v1.8.0 - v1.8.1 Sovereignty Flagships:** Local Mailbox AI Assistant (actor-scoped GDPR RAG across Mail incl. PDF/ZUGFeRD, Calendar, Drive & SQL-filtered WORM Archive), built-in zero-setup `nextxch Meet` (1-Click Instant Meetings, automatic Desktop Host/Member Pre-Auth, WebRTC P2P + RFC 5389 STUN + ephemeral TURN + LiveKit SFU SignalR moderation), and 38 Desktop-Server API contract alignments permanently guarded by `DesktopApiContractTests`.
 
 ---
 
@@ -69,7 +68,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.8.1
+  docker.io/nextxch/server:1.8.2
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).

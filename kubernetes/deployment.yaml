@@ -33,7 +33,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: nextxch
-          image: nextxch/server:1.8.1
+          image: nextxch/server:1.8.2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

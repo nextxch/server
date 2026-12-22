@@ -1,4 +1,4 @@
-# nextxch Server v1.8.1 - Minimal Production Docker Compose Stack (SQLite WAL Zero-Config)
+# nextxch Server v1.8.2 - Minimal Production Docker Compose Stack (SQLite WAL Zero-Config)
 #
 # Quick start:
 #   docker compose up -d
@@ -11,7 +11,7 @@
 
 services:
   nextxch:
-    image: nextxch/server:${NEXTXCH_TAG:-1.8.1}
+    image: nextxch/server:${NEXTXCH_TAG:-1.8.2}
     container_name: nextxch
     restart: unless-stopped
     ports:

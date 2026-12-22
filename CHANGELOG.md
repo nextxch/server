@@ -2,6 +2,19 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.8.2] - 2026-12-22
+
+Synchronized release of **nextxch Server v1.8.2** and **nextxch Desktop v1.8.2** delivering comprehensive multi-OS installer, packaging, code-signing, media-permission, and auto-updater hardening across Windows, macOS, Linux, Docker, Helm, and Raspberry Pi 5, backed by new automated platform quality gates.
+
+### nextxch Desktop v1.8.2
+- **macOS Camera/Mic Hardened Runtime Entitlements & Native Media Permissions:** Added `com.apple.security.device.camera` and `com.apple.security.device.audio-input` Hardened Runtime entitlements on macOS plus an explicit `on_permission_request` handler for camera, microphone, and screen sharing in `nextxch Meet` across macOS, Windows, and Linux.
+- **Complete Windows Inner-Binary Signing & MSI Hardening:** Configured Tauri `signCommand` to Authenticode-sign the inner `nextxch-desktop.exe` packaged inside MSI/NSIS installers and `uninstall.exe` (`CN=iqmeta GmbH`), and enforced `Secure="yes"` on `INSTALLDIR`.
+- **Multi-OS Auto-Updater & Homebrew Cask Hardening:** Windows Portable single-instance release & clean SQLite WAL close prior to swap; `WinVerifyTrust` CRL offline fallback; Linux `.deb` relaunch avoiding `(deleted)` `ENOENT` and hard abort on tamper exit code `97`; macOS `codesign -R=...` + `Identifier` pinning + atomic bundle swap with rollback; hardened Homebrew Cask (`uninstall quit`, `big_sur`, platform-aware `livecheck`). Zero PowerShell invocations maintained in `.exe` and `.msi`.
+
+### nextxch Server v1.8.2
+- **Self-Updater Rollback & Hardening:** Switched to `sudo bash` instead of `sudo sh`, hardened Windows `apply-update.ps1` with backup, `robocopy` verification, and automatic rollback, added macOS `launchd` dual-process guard, Unix in-place rollback plus `nextxch-cli` `0755`, cross-platform asset-swap guard in `CheckSignedRelease`, Intel Mac RID fix, download stall timeout, built-in `dotnet /app/Nextxch.Server.dll --healthcheck` (no `curl` required in containers), and `Cache-Control: no-cache` on `/api/releases/latest`.
+- **Fail-Closed Installers, Packaging, Compose & Helm Hardening:** Enforced fail-closed SHA-256 and Authenticode checks in `install.sh` and `install.ps1`, fixed Docker host `nextxch-cli` wrapper and `install-macos.sh` self-copy, added `HideTarget="yes"` in `Package.wxs`, hardened `Configure-NextxchInstance.ps1` ACL/stderr handling, added `deb/postinst` JSON escaping + `postrm` + `PackagerTool` (`Pax`, `ca-certificates`/`tzdata`/`libicu78`), fixed Postgres 18 `/var/lib/postgresql` and S3 Compose mounts/env vars, wired Helm `.Chart.AppVersion`, and added permanent platform quality gates (`InstallerAndPackagingGuardTests`).
+
 ## [1.8.1] - 2026-12-21
 
 Synchronized release of **nextxch Server v1.8.1** and **nextxch Desktop v1.8.1** introducing 1-Click Instant `nextxch Meet` with automatic Desktop Host/Member Pre-Auth, resolving all follow-up audit findings (`S-1` through `S-10` and `D-1` through `D-7`), and aligning 38 Desktop-Server API contracts permanently guarded by `DesktopApiContractTests`.
