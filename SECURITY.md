@@ -7,7 +7,7 @@ Security fixes are backported and shipped immediately for the latest release lin
 | Component | Supported Version |
 | :--- | :--- |
 | nextxch Server | `1.8.x` (latest: `1.8.3`) |
-| nextxch Desktop | `1.8.x` (latest: `1.8.2`) |
+| nextxch Desktop | `1.8.x` (latest: `1.8.3`) |
 | nextxch-litewebmail | `1.0.x` (latest: `1.0.2`) |
 
 ## Reporting a Vulnerability

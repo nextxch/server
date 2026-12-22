@@ -24,7 +24,7 @@ body:
     id: version
     attributes:
       label: Version
-      placeholder: "e.g. Server v1.8.3 / Desktop v1.8.2"
+      placeholder: "e.g. Server v1.8.3 / Desktop v1.8.3"
     validations:
       required: true
   - type: input

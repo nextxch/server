@@ -4,7 +4,12 @@ Complete verifiable release archive, checksums, and trust details live at [nextx
 
 ## [1.8.3] - 2026-12-22
 
-Hotfix release for **nextxch Server v1.8.3** (compatible with `nextxch Desktop v1.8.2`) fixing Webmail `/mail/chat` deep-link and `F5` reload routing, Team-Chat message deep-link parameter collisions, and Service Worker fallback edge cases, backed by permanent automated parity and Playwright Chromium E2E regression guards.
+Synchronized hotfix release for **nextxch Server v1.8.3** and **nextxch Desktop v1.8.3** adding self-healing JMAP/IMAP/REST mail reconciliation and instant UI deletion/flag refresh on Desktop alongside Webmail `/mail/chat` deep-link/`F5` reload fixes, Team-Chat `?msg=` collision fixes, and Service Worker fallback hardening on Server, all backed by permanent automated regression guards.
+
+### nextxch Desktop v1.8.3
+- **Self-Healing JMAP Mail Reconciler:** Full resyncs after `cannotCalculateChanges` and delta syncs where authoritative `Mailbox/get` counts (`totalEmails`/`unreadEmails`) disagree with local SQLite verify affected local UIDs via lightweight metadata-only `Email/get` (`id, mailboxIds, keywords`), atomically purge deleted/orphaned ghost emails (including FTS5 & attachment blobs), heal folder moves and read/flagged drift, clear emptied folders with zero extra RPCs, and fall through cleanly when `hasMoreChanges` exceeds 10 pages (zero extra HTTP requests when folder counts already match).
+- **Instant UI Refresh, IMAP & REST Fallback Pruning:** Background and manual syncs now emit `mail:updated` whenever `unread_generation` changes (deletions, moves, read/flag updates even with 0 new arrivals); IMAP sync clears emptied folders (`EXISTS 0`) and prunes deleted UIDs; REST fallback reconciles folder moves (`move_and_update_flags_by_remote_uid`) and prunes removed messages.
+- **Permanent Automated Sync Guards:** Added 6 new Cargo unit and loopback HTTP/IMAP tests covering `cannotCalculateChanges` ghost-email pruning (`16/8 -> 10/2`), silent count-drift self-healing on empty `Email/changes`, folder moves/read flags/emptied folders/`hasMoreChanges` overflow/large cache windows, IMAP pruning, and REST fallback move/pruning.
 
 ### nextxch Server v1.8.3
 - **Webmail `/mail/chat` Deep-Link & `F5` Reload Fix:** `WebmailShellFallback.cs` and `router.js` now route `/mail/chat` and `/mail/chat/<channelId>` identically to all other 11 webmail apps, preserving direct channel navigation and clean `F5` reloads without 404 errors.
