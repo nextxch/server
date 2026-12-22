@@ -32,4 +32,4 @@ data:
   ManageSieve__ServerHostName: "mail.example.com"
   AntiSpam__EnableEmailAuthChecks: "true"
   OpenTelemetry__Enabled: "true"
-  OpenTelemetry__ServiceName: "Nextxch"
+  OpenTelemetry__ServiceName: "nextxch"

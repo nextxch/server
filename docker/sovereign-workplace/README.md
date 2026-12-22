@@ -4,10 +4,10 @@ This Docker Compose stack deploys a complete, GDPR-compliant, US-CLOUD-Act-free 
 
 | Component | Role | Replaces |
 | --- | --- | --- |
-| **nextxch Server** | Mail, Calendar, Contacts, Tasks, Team Inbox, Team Chat, Files (WebDAV), GoBD WORM Archive, Transactional ESP, Native MCP Server | Exchange Online, Outlook Web, Shared Mailboxes, Exclaimer, SendGrid |
+| **nextxch Server** | Mail, Calendar, Contacts, Tasks, Team Inbox, Team Chat, Built-in nextxch Meet (WebRTC + STUN), Local Mailbox AI Assistant (RAG), Files (WebDAV), GoBD WORM Archive, Transactional ESP, Native MCP Server | Exchange Online, Outlook Web, Copilot, Teams Meetings, Shared Mailboxes, Exclaimer, SendGrid |
 | **Collabora Online (CODE)** | Live collaborative document editing (DOCX, XLSX, PPTX, ODT) directly inside nextxch Files via WOPI | Word / Excel / PowerPoint Online |
 | **Nextcloud (optional `--profile portal`)** | Extended document portal, public share rooms and desktop sync | SharePoint / OneDrive |
-| **Jitsi / LiveKit (external or self-hosted)** | 1-click video meetings directly in nextxch Calendar & Team Chat (Admin -> Team Chat & Meetings) | Microsoft Teams Meetings / Google Meet |
+| **nextxch Meet (built in) + optional LiveKit / Jitsi** | Zero-setup WebRTC P2P video meetings with built-in RFC 5389 STUN, guest lobby & seamless LiveKit SFU upgrade (Calendar, Booking, Polls, Team Chat & Desktop) | Microsoft Teams Meetings / Google Meet |
 | **nextremote Relay (optional `--profile remote`)** | Zero-port, end-to-end encrypted remote access, branded QuickSupport, Helpdesk API, signed Webhooks & 1-click SSO via nextxch | TeamViewer, AnyDesk, ScreenConnect |
 
 ## Quick Start
@@ -29,7 +29,7 @@ This Docker Compose stack deploys a complete, GDPR-compliant, US-CLOUD-Act-free 
    - **Operations -> Readiness Health Score (0-100)**: verify all 8 operational checks.
    - **SMTP, Queue & Relay**: test your EU Hybrid Smart-Host preset (routes Microsoft 365, Gmail and T-Online with instant IP reputation, sends all other domains direct via MX) and copy the combined SPF record.
    - **Files & WOPI**: enter your Collabora Online discovery URL (`https://office.example.com/hosting/discovery`) so users edit Office attachments directly in nextxch Webmail and nextxch Desktop.
-   - **Team Chat & Meetings**: enter your self-hosted Jitsi Meet or LiveKit URL for 1-click calendar video links.
+   - **Team Chat & Meetings**: built-in `nextxch Meet` works immediately with zero external setup (WebRTC P2P + RFC 5389 STUN + guest lobby); optionally add LiveKit SFU for seamless large-room upgrades or external Jitsi/BBB servers.
    - **nextremote (optional, opt-in)**: enable under **System -> Modules & Operating Mode**, then open **System -> nextremote** to connect `rd.nextremote.com` or your self-hosted `--profile remote` relay, activate 1-click Composer & Team-Inbox support invitations, signed Webhook routing into Team Inbox / Team Chat, Booking support links, or 1-click ES256 PKCE SSO (`RELAY_SSO_*`).
    - **API & MCP**: connect Claude Code, Cursor, Codex or Ollama to `POST /api/mcp` with a scoped `mcp.read` key for AI-assisted operations.
 

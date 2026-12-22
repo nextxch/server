@@ -11,16 +11,17 @@
 
 services:
   nextxch:
-    image: nextxch/server:1.8.1
+    image: nextxch/server:${NEXTXCH_TAG:-1.8.1}
     container_name: nextxch
     restart: unless-stopped
     ports:
-      - "25:25"     # ESMTP Inbound (MX)
-      - "465:465"   # SMTPS (Implicit TLS)
-      - "587:587"   # Submission (STARTTLS)
-      - "993:993"   # IMAPS (IMAP4rev2)
-      - "4190:4190" # ManageSieve
-      - "80:80"     # HTTP & Let's Encrypt ACME HTTP-01
-      - "443:443"   # HTTPS: Webmail (/mail/), Admin (/admin/), JMAP, CalDAV/CardDAV, ActiveSync/EWS/MAPI
+      - "25:25"         # ESMTP Inbound (MX)
+      - "465:465"       # SMTPS (Implicit TLS)
+      - "587:587"       # Submission (STARTTLS)
+      - "993:993"       # IMAPS (IMAP4rev2)
+      - "4190:4190"     # ManageSieve
+      - "80:80"         # HTTP & Let's Encrypt ACME HTTP-01
+      - "443:443"       # HTTPS: Webmail (/mail/), Admin (/admin/), JMAP, CalDAV/CardDAV, ActiveSync/EWS/MAPI
+      - "3478:3478/udp" # Built-in RFC 5389 STUN (nextxch Meet)
     volumes:
       - ./nextxch-data:/app/data

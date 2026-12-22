@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Nextxch Open Reproducible Benchmark Suite (v1.3.0)
+# nextxch Open Reproducible Benchmark Suite (v1.8.1)
 # Published by iqmeta GmbH - https://nextxch.com/trust/#benchmarks
 #
 # Measures:
@@ -71,7 +71,7 @@ KERNEL="$(uname -sr)"
 IDLE_RSS="$(read_rss_mb "${SERVER_PID}")"
 
 echo "======================================================================"
-echo "  Nextxch Open Benchmark Suite v1.3.0"
+echo "  nextxch Open Benchmark Suite v1.8.1"
 echo "======================================================================"
 echo "  Timestamp (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "  CPU / vCPUs:     ${CPU_MODEL} (${VCPUS} threads)"
@@ -107,7 +107,7 @@ zugferd_xml = (
     '</rsm:CrossIndustryInvoice>'
 ) * 35
 zugferd_b64 = base64.encodebytes(zugferd_xml.encode("utf-8")).decode("ascii").replace("\n", "\r\n")  # SMTP needs CRLF (RFC 5321 2.3.8)
-body_filler = ("Nextxch deterministic benchmark line for MIME + FTS indexing.\r\n" * 180)
+body_filler = ("nextxch deterministic benchmark line for MIME + FTS indexing.\r\n" * 180)
 
 def build_msg(seq: int) -> bytes:
     with_invoice = (seq % 4 == 0)

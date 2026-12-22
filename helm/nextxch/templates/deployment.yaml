@@ -18,6 +18,9 @@ spec:
       {{- include "nextxch.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
       labels:
         {{- include "nextxch.selectorLabels" . | nindent 8 }}
     spec:
@@ -32,7 +35,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: nextxch
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
@@ -49,6 +52,9 @@ spec:
               containerPort: 993
             - name: managesieve
               containerPort: 4190
+            - name: stun
+              containerPort: 3478
+              protocol: UDP
           envFrom:
             - configMapRef:
                 name: {{ include "nextxch.fullname" . }}-config

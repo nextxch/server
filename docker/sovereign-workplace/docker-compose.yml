@@ -1,7 +1,7 @@
 # nextxch Sovereign Workplace Stack (100% EU-Sovereign Microsoft 365 & Google Workspace Alternative)
 #
 # Combines:
-#   1. nextxch Server       - Mail, Calendar, Contacts, Team Inbox, Team Chat, Files (WebDAV), GoBD Archive, ESP & MCP
+#   1. nextxch Server       - Mail, Calendar, Contacts, Team Inbox, Team Chat, Built-in nextxch Meet, Local Mailbox AI (RAG), Files (WebDAV), GoBD Archive, ESP & MCP
 #   2. Collabora Online     - Real-time collaborative Office editing (DOCX, XLSX, PPTX, ODT) via nextxch WOPI
 #   3. Nextcloud (optional) - Extended document portal & desktop drive sync (--profile portal)
 #   4. nextremote Relay     - End-to-end encrypted zero-port remote access, Helpdesk & 1-click SSO with nextxch (--profile remote)
@@ -17,7 +17,7 @@
 
 services:
   nextxch:
-    image: nextxch/server:1.8.1
+    image: nextxch/server:${NEXTXCH_TAG:-1.8.1}
     container_name: nextxch-server
     restart: unless-stopped
     security_opt:
@@ -30,6 +30,7 @@ services:
       - "4190:4190"   # ManageSieve
       - "80:80"       # ACME HTTP-01 & redirect
       - "443:443"     # HTTPS Webmail, Admin, JMAP, CalDAV, CardDAV, WebDAV, ActiveSync, MAPI, MCP
+      - "3478:3478/udp" # Built-in RFC 5389 STUN (nextxch Meet)
     environment:
       - TZ=${TZ:-Europe/Berlin}
       - Storage__DataDirectory=/app/data
@@ -47,9 +48,6 @@ services:
       - Smtp__AutoFallbackOnReputationError=true
       - Smtp__AutoFallbackOnDnsblListing=true
       - EmailVerify__ProtectPrimaryMailIp=true
-      - Updates__AutoUpdateEnabled=true
-      - Updates__ScheduleMode=MaintenanceWindow
-      - Updates__MaintenanceHourLocal=3
       - Bootstrap__DefaultDomain=${PRIMARY_DOMAIN:?Set PRIMARY_DOMAIN in .env}
       - Bootstrap__AdminEmail=${ADMIN_EMAIL:?Set ADMIN_EMAIL in .env}
       - Bootstrap__AdminPassword=${ADMIN_PASSWORD:?Set a strong ADMIN_PASSWORD in .env}
@@ -58,7 +56,7 @@ services:
     networks:
       - workplace
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:80/health"]
+      test: ["CMD", "dotnet", "/app/Nextxch.Server.dll", "--healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3

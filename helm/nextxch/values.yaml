@@ -2,7 +2,8 @@ replicaCount: 3
 
 image:
   repository: nextxch/server
-  tag: "latest"
+  # Empty defaults to .Chart.AppVersion
+  tag: ""
   pullPolicy: IfNotPresent
 
 mail:
@@ -12,7 +13,7 @@ mail:
   adminPassword: ""
 
 license:
-  # Optional Ed25519 signed token (sml1.*) - leave empty for Community Free (up to 6 active user accounts)
+  # Optional Ed25519 signed token (sml1.*) - leave empty for Community Free (up to 10 active user accounts)
   token: ""
   portalBaseUrl: "https://nextxch.com"
 

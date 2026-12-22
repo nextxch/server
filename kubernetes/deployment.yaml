@@ -33,7 +33,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: nextxch
-          image: nextxch/server:latest
+          image: nextxch/server:1.8.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -57,6 +57,9 @@ spec:
             - name: managesieve
               containerPort: 4190
               protocol: TCP
+            - name: stun
+              containerPort: 3478
+              protocol: UDP
           envFrom:
             - configMapRef:
                 name: nextxch-config
