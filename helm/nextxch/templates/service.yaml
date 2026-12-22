@@ -50,4 +50,8 @@ spec:
     - name: managesieve
       port: 4190
       targetPort: managesieve
+    - name: stun
+      port: 3478
+      targetPort: stun
+      protocol: UDP
 {{- end }}

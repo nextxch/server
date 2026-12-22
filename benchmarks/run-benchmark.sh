@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# nextxch Open Reproducible Benchmark Suite (v1.8.3)
+# nextxch Open Reproducible Benchmark Suite (v1.8.4)
 # Published by iqmeta GmbH - https://nextxch.com/trust/#benchmarks
 #
 # Measures:
@@ -71,7 +71,7 @@ KERNEL="$(uname -sr)"
 IDLE_RSS="$(read_rss_mb "${SERVER_PID}")"
 
 echo "======================================================================"
-echo "  nextxch Open Benchmark Suite v1.8.3"
+echo "  nextxch Open Benchmark Suite v1.8.4"
 echo "======================================================================"
 echo "  Timestamp (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "  CPU / vCPUs:     ${CPU_MODEL} (${VCPUS} threads)"

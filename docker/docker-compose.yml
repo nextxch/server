@@ -1,4 +1,4 @@
-# nextxch Server v1.8.3 - Minimal Production Docker Compose Stack (SQLite WAL Zero-Config)
+# nextxch Server v1.8.4 - Minimal Production Docker Compose Stack (SQLite WAL Zero-Config)
 #
 # Quick start:
 #   docker compose up -d
@@ -11,7 +11,7 @@
 
 services:
   nextxch:
-    image: nextxch/server:${NEXTXCH_TAG:-1.8.3}
+    image: nextxch/server:${NEXTXCH_TAG:-1.8.4}
     container_name: nextxch
     restart: unless-stopped
     ports:
@@ -25,3 +25,9 @@ services:
       - "3478:3478/udp" # Built-in RFC 5389 STUN (nextxch Meet)
     volumes:
       - ./nextxch-data:/app/data
+    healthcheck:
+      test: ["CMD", "dotnet", "/app/Nextxch.Server.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

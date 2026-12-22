@@ -117,7 +117,7 @@ stages:
                     docker rm -f nextxch 2>/dev/null || true
                     provider=Sqlite; [ -n "$NEXTXCH_PG_CONNECTION" ] && provider=Postgres
                     docker run -d --name nextxch --restart unless-stopped \
-                      -p 80:80 -p 443:443 -p 25:25 -p 465:465 -p 587:587 -p 143:143 -p 993:993 -p 4190:4190 \
+                      -p 80:80 -p 443:443 -p 25:25 -p 465:465 -p 587:587 -p 143:143 -p 993:993 -p 4190:4190 -p 3478:3478/udp \
                       --add-host host.docker.internal:host-gateway \
                       -v nextxch-data:/app/data -v "$PWD/$MAPPING:/restore/mapping.yaml:ro" \
                       -e Bootstrap__DefaultDomain="$NEXTXCH_DEFAULT_DOMAIN" -e Bootstrap__AdminEmail="$NEXTXCH_ADMIN_EMAIL" \

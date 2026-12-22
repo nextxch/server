@@ -1,4 +1,4 @@
-# nextxch Server v1.8.3 - High-Availability Reference Stack (PostgreSQL 18 + S3 Object Storage, Zero Redis)
+# nextxch Server v1.8.4 - High-Availability Reference Stack (PostgreSQL 18 + S3 Object Storage, Zero Redis)
 #
 # Uses PostgreSQL 18 LISTEN/NOTIFY for cross-node fanout (IMAP IDLE, JMAP SSE, SignalR, TLS SNI reload)
 # and S3-compatible object storage (Hetzner Object Storage, OVHcloud, IONOS, MinIO, AWS S3) for blobs and
@@ -24,7 +24,7 @@ services:
       retries: 10
 
   nextxch:
-    image: nextxch/server:${NEXTXCH_TAG:-1.8.3}
+    image: nextxch/server:${NEXTXCH_TAG:-1.8.4}
     container_name: nextxch
     restart: unless-stopped
     depends_on:
@@ -63,3 +63,9 @@ services:
       - "3478:3478/udp"
     volumes:
       - ./nextxch-data:/app/data
+    healthcheck:
+      test: ["CMD", "dotnet", "/app/Nextxch.Server.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

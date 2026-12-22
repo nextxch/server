@@ -1,7 +1,7 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.8.3-2563EB?style=flat-square)](https://nextxch.com/trust/)
-[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.8.3-059669?style=flat-square)](https://nextxch.com/desktop/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.8.4-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.8.4-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
 
@@ -27,14 +27,13 @@ Official public operations, deployment, Kubernetes/Helm, GitOps, verification, a
 
 ---
 
-## Highlights in v1.8.3
+## Highlights in v1.8.4
 
-- **`nextxch Desktop v1.8.3` (Self-Healing JMAP/IMAP/REST Mail Reconciler & Instant UI Refresh):** JMAP full resyncs after `cannotCalculateChanges` and delta syncs with mismatched `Mailbox/get` counts (`totalEmails`/`unreadEmails`) automatically purge server-deleted ghost emails via lightweight metadata-only `Email/get` (0 extra RPCs when aligned), heal folder moves and read flags, clear emptied folders, fall through on `hasMoreChanges` overflow past 10 pages, emit `mail:updated` on deletions/flag changes, and prune IMAP/REST deletions and moves - permanently guarded by 6 new loopback Cargo tests.
-- **`nextxch Server v1.8.3` (Webmail `/mail/chat` Deep-Link & `F5` Reload Fix):** `WebmailShellFallback.cs` and `router.js` now route `/mail/chat` and `/mail/chat/<channelId>` identically to all other 11 webmail apps, preserving direct channel navigation and clean `F5` browser reloads without 404 responses.
-- **Team-Chat Message Deep-Link Fix:** `/mail/chat?channel=<id>&msg=<id>` and `?app=chat&channel=...&msg=...` no longer collide with email `?msg=` handling in `app.js`, jumping directly to the target message in the requested channel.
-- **Service Worker Navigation & Static Fallback Hardening (`sw.js` `v238`):** Never resolves `undefined` inside `event.respondWith` (returning explicit HTTP 503 responses to prevent Chromium `ERR_INVALID_RESPONSE`), plus explicit network-only bypass rules for `/secureshare/`, `/unblock/`, and `/api/secureshare/`.
-- **Permanent Automated Regression Guards:** 5-way webmail app parity test (`index.html`, `app.js`, `router.js`, `WebmailShellFallback.cs`, `DemoEndpoints.cs`), dynamic HTTP-200 test across every `KnownViewRoutes` entry, and Playwright Chromium E2E Scenario 8 (`Server.Webmail.DeepLinksReloadAndChatE2E`) verifying real `F5` reload with active Service Worker across `/mail/chat`, `/mail/calendar`, `/mail/files`, `/mail/rss`, and `/mail/merge` plus live chat message deep-link jump.
-- **Built on v1.8.0 - v1.8.2 Foundations:** Hardened Multi-OS installers, Self-Updater with backup/rollback, built-in `--healthcheck`, Local Mailbox AI Assistant (GDPR RAG), built-in zero-setup `nextxch Meet` (1-Click Instant Meet + Desktop Host Pre-Auth), macOS Camera/Mic Hardened Runtime entitlements, and inner-signed Windows binaries.
+- **`nextxch Server v1.8.4` (MailEnable / Large-Mailbox IMAP Migration Hardening):** Eliminates false-positive skips on large and re-run migrations: `MigrationDeduplicator` ignores broken, placeholder, and non-RFC `Message-ID`s, requires matching `From` + `Subject` + date proximity on Tier-2 `Message-ID` matches, enforces 1-to-1 multiset consumption on resume, and tracks duplicates via SHA-256 only within the active run; `MailMigrationService` chunks `FETCH start:end (UID)` in 2,000-message chunks for folders > 5,000 messages, raises the IMAP line cap to 4 MB, supports up to 100 automatic session reconnects with backoff, and reports detailed skip/warning breakdowns.
+- **`nextxch Meet` Chat Images, PDFs, Clickable Links & Fullscreen Modal:** Ephemeral room-scoped chat attachments (`POST/GET /api/public/meet/{code}/attachments`, 10 MB cap, magic-byte validated PNG/JPEG/GIF/WebP + PDF, inline preview + lightbox, drag & drop / `Ctrl+V` paste, strict SVG/HTML/executable rejection, immediate cleanup on `EndRoom`), clickable `https://`/`http://`/`www.` links, crisp 5-finger raised-hand icon, compact embedded pre-join layout + fullscreen modal toggle (`team-chat.js?v=20`, `SHELL_CACHE v241`, `meet-page.css?v=4`, `meet-page.js?v=8`), and macOS media fallback + retry guidance.
+- **Full-Ecosystem Pre-Rollout Audit & 100% Live Endpoint Coverage:** 60+ API, frontend, security, and storage hardening fixes (incl. Hybrid-PQC `x-nextxch-device-proof` URL-encoding parity, Webmail/Admin/ESP/Forms/Calendar/Protect/BackupMX contract fixes, and aligned Live-Demo mocks) backed by 100% live `EndpointDataSource` coverage, 4-layer frontend contract guards, Playwright browser E2E, and live Desktop-vs-Server roundtrip E2E.
+- **`nextxch Desktop v1.8.4` (macOS AVFoundation & Full-Screen Maximize, UI Contrast & Sync/PQC Hardening across all 7 artifacts):** Native macOS `AVFoundation` (`AVCaptureDevice`) camera/microphone pre-authorization before opening `WKWebView` meeting windows + host media status guidance and native AppKit `windowWillUseStandardFrame:defaultFrame:` full-screen maximize (`visibleFrame`); high-contrast quick-filter pills (`Sent`, `Drafts`, `Archive`) on green/dark wallpapers, isolated folder-tree scrolling (`grid-template-rows: minmax(0, 1fr)` + `overscroll-behavior: contain`), automatic reader pane reset on mailbox/folder switch, plus Hybrid-PQC `x-nextxch-device-proof` percent-encoding parity, `db.rs` `labels_json` upsert preservation, recurring events > 365 days, remote CID inline images, WOPI first-visit re-render, and Forms field-type parity.
+- **Built on v1.8.0 - v1.8.3 Foundations:** Self-healing Desktop mail reconciler (JMAP/IMAP/REST), Webmail `/mail/chat` deep-links & `sw.js` hardening, multi-OS installers/updaters with rollback, built-in `--healthcheck`, Local Mailbox AI Assistant (GDPR RAG), zero-setup `nextxch Meet` (1-Click Instant Meet + Desktop Host Pre-Auth), macOS Camera/Mic Hardened Runtime entitlements, and inner-signed Windows binaries.
 
 ---
 
@@ -70,7 +69,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.8.3
+  docker.io/nextxch/server:1.8.4
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).
