@@ -1,7 +1,7 @@
 # nextxch Server - Deployment, Helm Charts, GitOps & Community Hub
 
-[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.8.4-2563EB?style=flat-square)](https://nextxch.com/trust/)
-[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.8.4-059669?style=flat-square)](https://nextxch.com/desktop/)
+[![Latest Server Release](https://img.shields.io/badge/nextxch%20Server-v1.9.0-2563EB?style=flat-square)](https://nextxch.com/trust/)
+[![nextxch Desktop](https://img.shields.io/badge/nextxch%20Desktop-v1.9.0-059669?style=flat-square)](https://nextxch.com/desktop/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/nextxch/server?style=flat-square&color=0EA5E9)](https://hub.docker.com/r/nextxch/server)
 [![Made in Germany](https://img.shields.io/badge/Engineered%20in-Germany%20(EU)-1E293B?style=flat-square)](https://nextxch.com/compliance/)
 
@@ -27,12 +27,12 @@ Official public operations, deployment, Kubernetes/Helm, GitOps, verification, a
 
 ---
 
-## Highlights in v1.8.4
+## Highlights in v1.9.0
 
-- **`nextxch Server v1.8.4` (MailEnable / Large-Mailbox IMAP Migration Hardening):** Eliminates false-positive skips on large and re-run migrations: `MigrationDeduplicator` ignores broken, placeholder, and non-RFC `Message-ID`s, requires matching `From` + `Subject` + date proximity on Tier-2 `Message-ID` matches, enforces 1-to-1 multiset consumption on resume, and tracks duplicates via SHA-256 only within the active run; `MailMigrationService` chunks `FETCH start:end (UID)` in 2,000-message chunks for folders > 5,000 messages, raises the IMAP line cap to 4 MB, supports up to 100 automatic session reconnects with backoff, and reports detailed skip/warning breakdowns.
+- **`nextxch Server v1.9.0` (MailEnable / Large-Mailbox IMAP Migration Hardening):** Eliminates false-positive skips on large and re-run migrations: `MigrationDeduplicator` ignores broken, placeholder, and non-RFC `Message-ID`s, requires matching `From` + `Subject` + date proximity on Tier-2 `Message-ID` matches, enforces 1-to-1 multiset consumption on resume, and tracks duplicates via SHA-256 only within the active run; `MailMigrationService` chunks `FETCH start:end (UID)` in 2,000-message chunks for folders > 5,000 messages, raises the IMAP line cap to 4 MB, supports up to 100 automatic session reconnects with backoff, and reports detailed skip/warning breakdowns.
 - **`nextxch Meet` Chat Images, PDFs, Clickable Links & Fullscreen Modal:** Ephemeral room-scoped chat attachments (`POST/GET /api/public/meet/{code}/attachments`, 10 MB cap, magic-byte validated PNG/JPEG/GIF/WebP + PDF, inline preview + lightbox, drag & drop / `Ctrl+V` paste, strict SVG/HTML/executable rejection, immediate cleanup on `EndRoom`), clickable `https://`/`http://`/`www.` links, crisp 5-finger raised-hand icon, compact embedded pre-join layout + fullscreen modal toggle (`team-chat.js?v=20`, `SHELL_CACHE v241`, `meet-page.css?v=4`, `meet-page.js?v=8`), and macOS media fallback + retry guidance.
 - **Full-Ecosystem Pre-Rollout Audit & 100% Live Endpoint Coverage:** 60+ API, frontend, security, and storage hardening fixes (incl. Hybrid-PQC `x-nextxch-device-proof` URL-encoding parity, Webmail/Admin/ESP/Forms/Calendar/Protect/BackupMX contract fixes, and aligned Live-Demo mocks) backed by 100% live `EndpointDataSource` coverage, 4-layer frontend contract guards, Playwright browser E2E, and live Desktop-vs-Server roundtrip E2E.
-- **`nextxch Desktop v1.8.4` (macOS AVFoundation & Full-Screen Maximize, UI Contrast & Sync/PQC Hardening across all 7 artifacts):** Native macOS `AVFoundation` (`AVCaptureDevice`) camera/microphone pre-authorization before opening `WKWebView` meeting windows + host media status guidance and native AppKit `windowWillUseStandardFrame:defaultFrame:` full-screen maximize (`visibleFrame`); high-contrast quick-filter pills (`Sent`, `Drafts`, `Archive`) on green/dark wallpapers, isolated folder-tree scrolling (`grid-template-rows: minmax(0, 1fr)` + `overscroll-behavior: contain`), automatic reader pane reset on mailbox/folder switch, plus Hybrid-PQC `x-nextxch-device-proof` percent-encoding parity, `db.rs` `labels_json` upsert preservation, recurring events > 365 days, remote CID inline images, WOPI first-visit re-render, and Forms field-type parity.
+- **`nextxch Desktop v1.9.0` (macOS AVFoundation & Full-Screen Maximize, UI Contrast & Sync/PQC Hardening across all 7 artifacts):** Native macOS `AVFoundation` (`AVCaptureDevice`) camera/microphone pre-authorization before opening `WKWebView` meeting windows + host media status guidance and native AppKit `windowWillUseStandardFrame:defaultFrame:` full-screen maximize (`visibleFrame`); high-contrast quick-filter pills (`Sent`, `Drafts`, `Archive`) on green/dark wallpapers, isolated folder-tree scrolling (`grid-template-rows: minmax(0, 1fr)` + `overscroll-behavior: contain`), automatic reader pane reset on mailbox/folder switch, plus Hybrid-PQC `x-nextxch-device-proof` percent-encoding parity, `db.rs` `labels_json` upsert preservation, recurring events > 365 days, remote CID inline images, WOPI first-visit re-render, and Forms field-type parity.
 - **Built on v1.8.0 - v1.8.3 Foundations:** Self-healing Desktop mail reconciler (JMAP/IMAP/REST), Webmail `/mail/chat` deep-links & `sw.js` hardening, multi-OS installers/updaters with rollback, built-in `--healthcheck`, Local Mailbox AI Assistant (GDPR RAG), zero-setup `nextxch Meet` (1-Click Instant Meet + Desktop Host Pre-Auth), macOS Camera/Mic Hardened Runtime entitlements, and inner-signed Windows binaries.
 
 ---
@@ -69,7 +69,7 @@ Every `nextxch/server` Docker image and release tarball is signed with Sigstore 
 ```bash
 cosign verify \
   --key https://raw.githubusercontent.com/nextxch/server/main/security/cosign.pub \
-  docker.io/nextxch/server:1.8.4
+  docker.io/nextxch/server:1.9.0
 ```
 
 SHA-256 checksums and detached signatures for all binary installers are published at [nextxch.com/downloads/SHA256SUMS.txt](https://nextxch.com/downloads/SHA256SUMS.txt).

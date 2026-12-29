@@ -17,7 +17,7 @@
 
 services:
   nextxch:
-    image: nextxch/server:${NEXTXCH_TAG:-1.8.4}
+    image: nextxch/server:${NEXTXCH_TAG:-1.9.0}
     container_name: nextxch-server
     restart: unless-stopped
     security_opt:

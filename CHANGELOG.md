@@ -2,6 +2,21 @@
 
 Complete verifiable release archive, checksums, and trust details live at [nextxch.com/trust/](https://nextxch.com/trust/).
 
+## [1.9.0] - 2026-12-29
+
+Synchronized release for **nextxch Server v1.9.0** and **nextxch Desktop v1.9.0** (all 7 platform artifacts: Windows setup, DE/EN MSI, portable, macOS ARM64/Intel DMGs, and Raspberry Pi 5 / Linux ARM64 `.deb`) delivering sovereign GDPR / Section 201 StGB meeting recording in `nextxch Meet`, local OpenAI-compatible Whisper STT transcription with speaker correlation, automated AI meeting minutes with Zero-Retention media deletion and 1-click CalDAV tasks, Hybrid-PQC alias enrollment, `YamlDotNet 18.1.2`, full cross-DB migration cycle & browser layout quality gates, and Desktop UX polish.
+
+### nextxch Server v1.9.0
+- **Sovereign Meeting Recording in `nextxch Meet` (GDPR & Section 201 StGB):** Fail-closed Admin policy (`AllowRecording` off by default, `AllowVideoRecording`, `RecordingRetentionDays`, `MaxRecordingMegabytes`, `AutoDeleteMediaAfterProtocol`, optional `LiveKitEgressEnabled`). Zero-container host recording in WebRTC P2P mesh (`AudioContext` mix + optional Canvas compositor + `MediaRecorder` + crash-safe chunk upload with magic-byte/quota checks and Desktop host token fallback `X-Nextxch-Meet-Token`), persistent REC banner, mandatory participant consent dialog including lobby guests (`MeetHub.AcknowledgeRecordingConsent`), audit trail in `SecurityAuditLogService`, and `/Meetings/Aufnahmen/` FileStorage retention sweep.
+- **Local Whisper STT Transcription & Speaker Correlation:** OpenAI-compatible `POST /v1/audio/transcriptions` connector supporting local `whisper.cpp` / `faster-whisper-server` or EU endpoints with `LocalOnlyStrict`, DNS-pinned SSRF `ConnectCallback`, Admin test endpoint (`POST /api/admin/meetings/stt/test`), and automatic speaker correlation from the meeting timeline stored as `.vtt` under `/Meetings/Transkripte/`.
+- **Automated AI Meeting Minutes & Zero-Retention:** `WebmailAiAssistantService.CompleteMeetingProtocolAsync` + `AiPromptGuard` produce structured minutes (summary, topics, decisions, action items, open questions) stored under `/Meetings/Protokolle/` (immediately searchable in Mailbox AI RAG), with 1-click CalDAV VTODO task creation, 1-click email summary delivery, and optional Zero-Retention immediate deletion of raw audio/video.
+- **Security, Migrations & Pre-Rollout Quality Gates:** `POST /api/auth/device/enroll` accepts authenticated login aliases, alias domains, and UPNs without relaxing proof-of-possession; `YamlDotNet` upgraded to `18.1.2` (zero `NU1903`); legacy SQLite column migrations hardened and verified via `DatabaseMigrationCyclePreRolloutTests` (Up -> Rollback -> Up across SQLite, PostgreSQL 18 & SQL Server 2022), automated browser geometry checks, isolated Live-DB probe deploy, and Ed25519-signed 2h release attestations.
+
+### nextxch Desktop v1.9.0
+- **Recordings & AI Meeting Minutes Modal:** Built-in Recordings & AI Minutes modal directly inside Team Chat (`meetRecordings.ts`) with full Webmail parity, 1-click CalDAV tasks, and 1-click email summary sharing.
+- **Right-Anchored Table Quick-Actions:** Table-view hover quick-actions now anchor cleanly to the right edge (`col-act-anchor`) so the Subject column is never obscured, omit duplicate Star when the flag column is visible, and honor empty `hoverActions: []`.
+- **Accurate Per-Account RSS Unread Badge:** `total_unread_rss()` joins `accounts` with `enabled = 1` (ignoring paused/deleted accounts), background sync refreshes all enabled `nextxch` accounts, the dropdown annotates per-account unread counts, and the RSS view auto-selects the account owning feeds when the active account has none.
+
 ## [1.8.4] - 2026-12-22
 
 Synchronized release for **nextxch Server v1.8.4** and **nextxch Desktop v1.8.4** (all 7 platform artifacts: Windows setup, DE/EN MSI, portable, macOS ARM64/Intel DMGs, and Raspberry Pi 5 / Linux ARM64 `.deb`) delivering hardened MailEnable and large-mailbox IMAP migration without false-positive skips, ephemeral room-scoped chat attachments and fullscreen modal in `nextxch Meet`, 60+ full-ecosystem audit fixes backed by 100% live endpoint coverage, and native macOS AVFoundation camera/microphone pre-authorization, full-screen maximize, and UI/sync hardening on Desktop.
